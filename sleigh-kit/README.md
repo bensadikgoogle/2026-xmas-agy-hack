@@ -8,7 +8,7 @@ frozen contracts, a stdlib Flight Deck, a smoke gate, and workspace rules.
 Clone the hackathon repository into `sleigh-hack` (which places this kit at `sleigh-hack/sleigh-kit/`), then run the smoke gate from `sleigh-hack/` where your `.env` lives:
 
 ```bash
-git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack
+[ -d sleigh-hack ] || git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack
 cd sleigh-hack
 uv run --with google-genai python sleigh-kit/smoke_check.py          # add --image for optional Quest 4 gift card
 ```

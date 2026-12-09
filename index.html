@@ -1221,21 +1221,51 @@ body {
 
 <p>Quest 0 runs in a terminal. Do not open a folder in Antigravity yet; Quest 1 opens the project once.</p>
 <ol>
-  <li><strong>Clone the starter kit &amp; run Block 0A.</strong> Block 0A clones the hackathon repository into <code class="ic">sleigh-hack/</code> (putting the kit at <code class="ic">sleigh-hack/sleigh-kit/</code>), enters <code class="ic">sleigh-hack/</code>, and configures your sandbox. Block 0A uses the same commands in every shell. Two browser sign-ins open: one for <code class="ic">gcloud</code>, one for Application Default Credentials. <code class="ic">configurations create</code> also activates <code class="ic">sleigh-hack</code>, so your normal gcloud setup is untouched. The APIs are enabled before the quota project is set, because the quota project needs them.</li>
+  <li><strong>Clone the starter kit &amp; run Blocks 0A-1, 0A-2, and 0A-3 in order.</strong> Splitting clone/config, browser logins, and tool installs keeps every step idempotent and prevents interactive browser sign-ins from garbling pasted commands. <code class="ic">gcloud</code> isolates your hackathon credentials in a named <code class="ic">sleigh-hack</code> configuration, enables APIs before setting the ADC quota project, and ensures <code class="ic">uv</code> and <code class="ic">agents-cli</code> are on <code class="ic">PATH</code> in the current shell.</li>
 </ol>
+<p><strong>macOS tip:</strong> use <code class="ic">zsh</code> (or run <code class="ic">printf '\e[?2004l'</code> in legacy <code class="ic">bash</code>) if pasting shows <code class="ic">00~</code>/<code class="ic">01~</code> prefixes.</p>
+
+<div class="code-card os-bash" style="border-left-color:#34A853;">
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-1 &middot; Clone kit &amp; select gcloud config</span><span class="code-badge">macOS / Linux</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-1-bash" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-setup-1-bash" class="code-body">[ -d sleigh-hack ] || git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack
+cd sleigh-hack
+gcloud config configurations activate sleigh-hack 2&gt;/dev/null || gcloud config configurations create sleigh-hack</code></div>
+</div>
+
+<div class="code-card os-ps" style="border-left-color:#34A853;">
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-1 &middot; Clone kit &amp; select gcloud config</span><span class="code-badge">Windows PowerShell</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-1-ps" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-setup-1-ps" class="code-body">if (-not (Test-Path sleigh-hack)) { git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack }
+cd sleigh-hack
+gcloud config configurations activate sleigh-hack 2&gt;$null; if ($LASTEXITCODE -ne 0) { gcloud config configurations create sleigh-hack }</code></div>
+</div>
 
 <div class="code-card" style="border-left-color:#34A853;">
-  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A &middot; Clone kit &amp; workstation setup</span><span class="code-badge">all shells</span></div><button type="button" data-copy-target="ss-cmd-q0-setup" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
-  <div class="prompt-box"><code id="ss-cmd-q0-setup" class="code-body">git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack
-cd sleigh-hack
-gcloud config configurations create sleigh-hack
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-2 &middot; Sign in, configure project &amp; enable APIs</span><span class="code-badge">all shells</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-2" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-setup-2" class="code-body">gcloud auth login
 gcloud config set project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
 gcloud config set run/region <span class="ph-chip" data-ph-key="REGION" data-ph-raw="[REGION]">[REGION]</span>
-gcloud auth login
 gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
 gcloud auth application-default login
-gcloud auth application-default set-quota-project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
-uv tool install google-agents-cli
+gcloud auth application-default set-quota-project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span></code></div>
+</div>
+<p>Two browser sign-ins open in Block 0A-2 (CLI login, then ADC login). If your terminal pauses pasted lines during browser auth, run the two <code class="ic">login</code> lines one at a time.</p>
+
+<div class="code-card os-bash" style="border-left-color:#34A853;">
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">macOS / Linux</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-3-bash" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-setup-3-bash" class="code-body">export PATH="$HOME/.local/bin:$PATH"
+command -v uv &gt;/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+uv tool install --upgrade google-agents-cli
+uv tool update-shell
+agents-cli setup --skip-auth
+agents-cli --version</code></div>
+</div>
+
+<div class="code-card os-ps" style="border-left-color:#34A853;">
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">Windows PowerShell</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-3-ps" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-setup-3-ps" class="code-body">$env:Path = "$HOME\.local\bin;$env:Path"
+if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" }
+uv tool install --upgrade google-agents-cli
+uv tool update-shell
 agents-cli setup --skip-auth
 agents-cli --version</code></div>
 </div>
@@ -1293,7 +1323,7 @@ gcloud config configurations list</code></div>
 </div>
 <details class="rescue-drawer not-prose">
   <summary><svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><span>Stuck 5+ minutes past the time-box? Open the rescue drawer</span></summary>
-  <div class="rescue-body"><p>There is no checkpoint before Quest 0. Fix the first FAIL line, then ask event staff after 10 minutes.</p><ul class="plain-list"><li><code class="ic">npx: not found</code> or skills missing: install Node.js 18+, rerun <code class="ic">agents-cli setup --skip-auth</code>, reload Antigravity.</li><li><code class="ic">404</code> or <code class="ic">NOT_FOUND</code> on a model: check <code class="ic">[MODEL_LOCATION]</code> (many models need <code class="ic">global</code>) and the exact ID on the event board.</li><li><code class="ic">PERMISSION_DENIED</code> or <code class="ic">SERVICE_DISABLED</code>: rerun the <code class="ic">gcloud services enable</code> line; ask event staff for Owner or Editor on the project.</li><li>Quota project warning: rerun <code class="ic">gcloud auth application-default set-quota-project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span></code>.</li><li>Smoke gate says a value is a placeholder: refill the variable bar, then rerun Block 0B.</li></ul></div>
+  <div class="rescue-body"><p>There is no checkpoint before Quest 0. Fix the first FAIL line, then ask event staff after 10 minutes.</p><ul class="plain-list"><li>Pasting shows <code class="ic">00~</code> or <code class="ic">01~</code> prefixes on macOS: switch to <code class="ic">zsh</code> or run <code class="ic">printf '\e[?2004l'</code> in legacy <code class="ic">bash</code>.</li><li><code class="ic">uv: command not found</code> or <code class="ic">agents-cli: command not found</code>: run <code class="ic">export PATH="$HOME/.local/bin:$PATH"</code> (PowerShell: <code class="ic">$env:Path = "$HOME\.local\bin;$env:Path"</code>) and rerun Block 0A-3.</li><li><code class="ic">npx: not found</code> or skills missing: install Node.js 18+, rerun <code class="ic">agents-cli setup --skip-auth</code>, reload Antigravity.</li><li><code class="ic">404</code> or <code class="ic">NOT_FOUND</code> on a model: check <code class="ic">[MODEL_LOCATION]</code> (many models need <code class="ic">global</code>) and the exact ID on the event board.</li><li><code class="ic">PERMISSION_DENIED</code> or <code class="ic">SERVICE_DISABLED</code>: rerun the <code class="ic">gcloud services enable</code> line; ask event staff for Owner or Editor on the project.</li><li>Quota project warning: rerun <code class="ic">gcloud auth application-default set-quota-project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span></code>.</li><li>Smoke gate says a value is a placeholder: refill the variable bar, then rerun Block 0B.</li></ul></div>
 </details>
 <p class="reflect not-prose"><strong>Reflect (1 line in your team notes):</strong> Which single FAIL line would have cost your team the most time if you had found it in Quest 5?</p></div>
 </section>
@@ -2031,32 +2061,47 @@ agents-cli eval run --dataset tests/eval/datasets/christmas_chaos.json --config 
           <p><strong>Prerequisites:</strong> Google Antigravity Desktop IDE, Python 3.11-3.13, <code class="ic">uv</code>, <code class="ic">git</code>, <code class="ic">gcloud</code> CLI (and PowerShell 7+ on Windows).</p>
 
           <h3>Block 0A: one-time CLI &amp; cloud setup</h3>
+          <p>Run <strong>0A-1</strong>, <strong>0A-2</strong>, and <strong>0A-3</strong> in order so interactive browser logins never collide with tool installation. <strong>macOS tip:</strong> use <code class="ic">zsh</code> (or run <code class="ic">printf '\e[?2004l'</code> in legacy <code class="ic">bash</code>) if pasting shows <code class="ic">00~</code>/<code class="ic">01~</code> prefixes.</p>
+
           <div class="code-card os-bash">
-            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A &middot; CLI &amp; cloud setup</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-bash">Copy</button></div>
-            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-bash">mkdir -p sleigh-forge &amp;&amp; cd sleigh-forge
-gcloud config configurations activate sleigh-forge 2&gt;/dev/null || gcloud config configurations create sleigh-forge
+            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-1 &middot; Folder &amp; select gcloud config</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-1-bash">Copy</button></div>
+            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-1-bash">mkdir -p sleigh-forge &amp;&amp; cd sleigh-forge
+gcloud config configurations activate sleigh-forge 2&gt;/dev/null || gcloud config configurations create sleigh-forge</code></pre>
+          </div>
+
+          <div class="code-card os-ps">
+            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-1 &middot; Folder &amp; select gcloud config</span><span class="code-badge">Windows PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-1-ps">Copy</button></div>
+            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-1-ps">New-Item -ItemType Directory -Force -Path sleigh-forge | Out-Null; Set-Location sleigh-forge
+gcloud config configurations activate sleigh-forge 2&gt;$null; if ($LASTEXITCODE -ne 0) { gcloud config configurations create sleigh-forge }</code></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-2 &middot; Sign in, configure project &amp; enable APIs</span><span class="code-badge">all shells</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-2">Copy</button></div>
+            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-2">gcloud auth login
 gcloud config set project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
 gcloud config set run/region <span class="ph-chip" data-ph="REGION">[REGION]</span>
-gcloud auth login
 gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
 gcloud auth application-default login
-gcloud auth application-default set-quota-project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
-uv tool install --force google-agents-cli
+gcloud auth application-default set-quota-project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span></code></pre>
+          </div>
+          <p>Two browser sign-ins open in Block 0A-2 (CLI login, then ADC login). If your terminal pauses pasted lines during browser auth, run the two <code class="ic">login</code> lines one at a time.</p>
+
+          <div class="code-card os-bash">
+            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-3-bash">Copy</button></div>
+            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-3-bash">export PATH="$HOME/.local/bin:$PATH"
+command -v uv &gt;/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+uv tool install --upgrade google-agents-cli
+uv tool update-shell
 agents-cli setup --skip-auth
 agents-cli --version</code></pre>
           </div>
 
           <div class="code-card os-ps">
-            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A &middot; CLI &amp; cloud setup</span><span class="code-badge">Windows PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-ps">Copy</button></div>
-            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-ps">New-Item -ItemType Directory -Force -Path sleigh-forge | Out-Null; Set-Location sleigh-forge
-if (gcloud config configurations list --filter="name=sleigh-forge" --format="value(name)") { gcloud config configurations activate sleigh-forge } else { gcloud config configurations create sleigh-forge }
-gcloud config set project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
-gcloud config set run/region <span class="ph-chip" data-ph="REGION">[REGION]</span>
-gcloud auth login
-gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
-gcloud auth application-default login
-gcloud auth application-default set-quota-project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
-uv tool install --force google-agents-cli
+            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">Windows PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-3-ps">Copy</button></div>
+            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-3-ps">$env:Path = "$HOME\.local\bin;$env:Path"
+if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" }
+uv tool install --upgrade google-agents-cli
+uv tool update-shell
 agents-cli setup --skip-auth
 agents-cli --version</code></pre>
           </div>
@@ -3333,12 +3378,25 @@ Invoke-WebRequest -TimeoutSec 60 -Headers @{ Authorization = "Bearer $TOKEN" } -
         }
       }
 
+      function normalizeCopyText(raw) {
+        return String(raw === null || raw === undefined ? '' : raw)
+          .replace(/\r\n?/g, '\n')
+          .replace(/\u00a0/g, ' ')
+          .replace(/[\u200B-\u200D\uFEFF]/g, '')
+          .trim();
+      }
+
       function textForCopy(codeEl) {
         var clone = codeEl.cloneNode(true);
         each(clone.querySelectorAll('.ph-chip[data-ph-optional="true"]:not(.is-filled)'), function (chipEl) {
           chipEl.textContent = '';
         });
-        return clone.textContent || '';
+        each(clone.querySelectorAll('button, .copy-btn, .code-badge, svg, [aria-hidden="true"]'), function (el) {
+          if (el.parentNode) {
+            el.parentNode.removeChild(el);
+          }
+        });
+        return normalizeCopyText(clone.textContent);
       }
 
       function finalizeTeam() {
@@ -3490,7 +3548,7 @@ Invoke-WebRequest -TimeoutSec 60 -Headers @{ Authorization = "Bearer $TOKEN" } -
             '| ' + (values.FRONTIER_MODEL || 'FRONTIER_MODEL') + (winner === 'frontier' ? ' (winner)' : '') + ' | ' + n.slice(0, 4).join(' | ') + ' |',
             '| ' + (values.FAST_MODEL || 'FAST_MODEL') + (winner === 'fast' ? ' (winner)' : '') + ' | ' + n.slice(4, 8).join(' | ') + ' |'
           ];
-          copyText(rows.join('\n'), function (ok) {
+          copyText(normalizeCopyText(rows.join('\n')), function (ok) {
             mdBtn.textContent = ok ? 'TABLE COPIED' : 'COPY FAILED';
             window.setTimeout(function () {
               mdBtn.textContent = 'COPY MARKDOWN TABLE';
@@ -4554,7 +4612,7 @@ Invoke-WebRequest -TimeoutSec 60 -Headers @{ Authorization = "Bearer $TOKEN" } -
         '- **Shipping model:** `' + (winner ? winner.model : (state.vars.DEFAULT_MODEL || 'gemini-4-hydrogen')) + '`'
       ].join('\n');
       copyBtn.setAttribute('data-last-summary', md);
-      copyText(md).then(() => {
+      copyText(normalizeCopyText(md)).then(() => {
         copyBtn.textContent = 'Copied demo summary';
         copyBtn.classList.add('is-ok');
         setTimeout(() => { copyBtn.textContent = 'Copy demo summary'; copyBtn.classList.remove('is-ok'); }, 2200);
@@ -4565,12 +4623,26 @@ Invoke-WebRequest -TimeoutSec 60 -Headers @{ Authorization = "Bearer $TOKEN" } -
   }
 
   // 6. 1-Click Copy Buttons (Copies live-interpolated text)
+  function normalizeCopyText(raw) {
+    return String(raw ?? '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/\u00a0/g, ' ')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .trim();
+  }
+
+  function textForCopy(el) {
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('button, .copy-btn, .code-badge, svg, [aria-hidden="true"]').forEach((node) => node.remove());
+    return normalizeCopyText(clone.textContent);
+  }
+
   function initCopyButtons() {
     $$('[data-copy-target]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const el = byId(btn.getAttribute('data-copy-target'));
         if (!el) return;
-        copyText(el.textContent.replace(/\u00a0/g, ' ')).then(() => {
+        copyText(textForCopy(el)).then(() => {
           btn.textContent = 'Copied';
           btn.classList.add('is-ok');
           setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('is-ok'); }, 1800);
