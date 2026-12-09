@@ -348,6 +348,9 @@ body {
 #pane-sleigh-save .reflect { margin-top: 1rem; font-size: 0.92rem; color: #3c4043; border-left: 4px solid #f9ab00; padding-left: 0.75rem; }
 #pane-sleigh-save details.spoiler { border: 1px dashed #f9ab00; border-radius: 10px; padding: 10px 14px; background: #fef7e0; margin: 1rem 0; }
 #pane-sleigh-save details.spoiler summary, #pane-sleigh-save details.primer summary { cursor: pointer; font-weight: 700; color: #7a4100; }
+#pane-sleigh-save details.manual-setup { margin: 1.1rem 0; border: 1px solid #dadce0; border-radius: 12px; padding: 0.75rem 1rem; background: #f8f9fa; }
+#pane-sleigh-save details.manual-setup summary { cursor: pointer; font-weight: 700; color: #174ea6; font-size: 0.94rem; }
+#pane-sleigh-save details.manual-setup[open] summary { margin-bottom: 0.75rem; }
 #pane-sleigh-save .quote-box { margin: 0.75rem 0 0; padding: 0.75rem 1rem; border-left: 4px solid #f9ab00; background: #ffffff; border-radius: 8px; font-size: 0.92rem; color: #202124; }
 #pane-sleigh-save .twist-grid { display: grid; grid-template-columns: 1fr; gap: 0.6rem; margin: 0.75rem 0; }
 @media (min-width: 768px) {
@@ -790,6 +793,9 @@ body {
 #pane-sleigh-forge .sc-btn-primary.is-ok { background: #137333; }
 #pane-sleigh-forge details.sc-import { margin-top: 0.8rem; border: 1px solid #dadce0; background: #ffffff; border-radius: 10px; padding: 0.65rem 0.85rem; }
 #pane-sleigh-forge details.sc-import summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #174ea6; }
+#pane-sleigh-forge details.manual-setup { margin: 1rem 0; border: 1px solid #dadce0; background: #f8f9fa; border-radius: 12px; padding: 0.7rem 1rem; }
+#pane-sleigh-forge details.manual-setup summary { cursor: pointer; font-size: 0.94rem; font-weight: 700; color: #174ea6; }
+#pane-sleigh-forge details.manual-setup[open] summary { margin-bottom: 0.75rem; }
 #pane-sleigh-forge .sc-import-ta { width: 100%; margin-top: 0.55rem; padding: 0.5rem 0.65rem; border: 1px solid #9aa0a6; border-radius: 8px; font-family: 'Google Sans Mono', ui-monospace, monospace; font-size: 12px; color: #202124; background: #f8fafc; resize: vertical; }
 #pane-sleigh-forge .sc-import-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin-top: 0.5rem; }
 #pane-sleigh-forge .sc-select { padding: 0.35rem 0.55rem; border: 1px solid #9aa0a6; border-radius: 6px; font-size: 13px; color: #202124; background: #ffffff; }
@@ -1221,35 +1227,47 @@ body {
 
 <p>Quest 0 runs in a terminal. Do not open a folder in Antigravity yet; Quest 1 opens the project once.</p>
 <ol>
-  <li><strong>Clone the starter kit &amp; run Blocks 0A-1, 0A-2, and 0A-3 in order.</strong> Splitting clone, browser logins, and tool installs keeps every step idempotent and prevents interactive browser sign-ins from garbling pasted commands. Block 0A-2 signs in, sets your project, and enables APIs before setting the ADC quota project; Block 0A-3 ensures <code class="ic">uv</code> and <code class="ic">agents-cli</code> are on <code class="ic">PATH</code> in the current shell.</li>
+  <li><strong>Clone the starter kit (Block 0A-1) and run automated setup (Block 0A-2).</strong> Both are single-line commands. Block 0A-2 runs <code class="ic">setup.sh</code> / <code class="ic">setup.ps1</code>, which signs into <code class="ic">gcloud</code> (CLI + ADC), sets your project and quota project, enables APIs, installs <code class="ic">uv</code> and <code class="ic">agents-cli</code>, writes <code class="ic">sleigh-hack/.env</code> (with <code class="ic">PLANNER_MODEL</code> starting on <code class="ic">FRONTIER_MODEL</code> and <code class="ic">ENABLE_GENMEDIA=false</code>), runs <code class="ic">smoke_check.py</code> automatically, and updates <code class="ic">PATH</code> in your current shell.</li>
 </ol>
 <p><strong>macOS tip:</strong> use <code class="ic">zsh</code> (or run <code class="ic">printf '\e[?2004l'</code> in legacy <code class="ic">bash</code>) if pasting shows <code class="ic">00~</code>/<code class="ic">01~</code> prefixes.</p>
 
 <div class="code-card os-bash" style="border-left-color:#34A853;">
   <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-1 &middot; Clone starter kit</span><span class="code-badge">macOS / Linux</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-1-bash" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
-  <div class="prompt-box"><code id="ss-cmd-q0-setup-1-bash" class="code-body">[ -d sleigh-hack ] || git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack
-cd sleigh-hack</code></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-setup-1-bash" class="code-body">([ -d sleigh-hack ] || git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack) &amp;&amp; cd sleigh-hack</code></div>
 </div>
 
 <div class="code-card os-ps" style="border-left-color:#34A853;">
   <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-1 &middot; Clone starter kit</span><span class="code-badge">Windows PowerShell</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-1-ps" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
-  <div class="prompt-box"><code id="ss-cmd-q0-setup-1-ps" class="code-body">if (-not (Test-Path sleigh-hack)) { git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack }
-cd sleigh-hack</code></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-setup-1-ps" class="code-body">if (-not (Test-Path sleigh-hack)) { git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack }; if ($LASTEXITCODE -eq 0 -or (Test-Path sleigh-hack)) { cd sleigh-hack }</code></div>
 </div>
 
+<div class="code-card os-bash" style="border-left-color:#34A853;">
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-2 &middot; Run automated setup (setup.sh)</span><span class="code-badge">macOS / Linux</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-auto-bash" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-setup-auto-bash" class="code-body">bash sleigh-kit/setup.sh --project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span> --region <span class="ph-chip" data-ph-key="REGION" data-ph-raw="[REGION]">[REGION]</span> --model-location <span class="ph-chip" data-ph-key="MODEL_LOCATION" data-ph-raw="[MODEL_LOCATION]">[MODEL_LOCATION]</span> --fast-model <span class="ph-chip" data-ph-key="FAST_MODEL" data-ph-raw="[FAST_MODEL]">[FAST_MODEL]</span> --frontier-model <span class="ph-chip" data-ph-key="FRONTIER_MODEL" data-ph-raw="[FRONTIER_MODEL]">[FRONTIER_MODEL]</span> --image-model <span class="ph-chip" data-ph-key="IMAGE_MODEL" data-ph-raw="[IMAGE_MODEL]">[IMAGE_MODEL]</span> &amp;&amp; export PATH="$HOME/.local/bin:$PATH"</code></div>
+</div>
+
+<div class="code-card os-ps" style="border-left-color:#34A853;">
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-2 &middot; Run automated setup (setup.ps1)</span><span class="code-badge">Windows PowerShell</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-auto-ps" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-setup-auto-ps" class="code-body">&amp; .\sleigh-kit\setup.ps1 -Project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span> -Region <span class="ph-chip" data-ph-key="REGION" data-ph-raw="[REGION]">[REGION]</span> -ModelLocation <span class="ph-chip" data-ph-key="MODEL_LOCATION" data-ph-raw="[MODEL_LOCATION]">[MODEL_LOCATION]</span> -FastModel <span class="ph-chip" data-ph-key="FAST_MODEL" data-ph-raw="[FAST_MODEL]">[FAST_MODEL]</span> -FrontierModel <span class="ph-chip" data-ph-key="FRONTIER_MODEL" data-ph-raw="[FRONTIER_MODEL]">[FRONTIER_MODEL]</span> -ImageModel <span class="ph-chip" data-ph-key="IMAGE_MODEL" data-ph-raw="[IMAGE_MODEL]">[IMAGE_MODEL]</span>; $env:Path = "$HOME\.local\bin;$env:Path"</code></div>
+</div>
+<p><code class="ic">setup.sh</code> / <code class="ic">setup.ps1</code> opens two browser sign-ins (CLI login, then ADC login), creates <code class="ic">.env</code>, and runs <code class="ic">smoke_check.py</code> automatically. If you edit variables later and re-run, pass <code class="ic">--skip-auth</code> (PowerShell: <code class="ic">-SkipAuth</code>) to skip browser sign-in.</p>
+
+<details class="manual-setup">
+  <summary>Prefer running setup steps manually (Blocks 0A-2, 0A-3, 0B)?</summary>
+
 <div class="code-card" style="border-left-color:#34A853;">
-  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-2 &middot; Sign in, set project &amp; enable APIs</span><span class="code-badge">all shells</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-2" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
-  <div class="prompt-box"><code id="ss-cmd-q0-setup-2" class="code-body">gcloud auth login
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-2 &middot; Sign in, set project &amp; enable APIs</span><span class="code-badge">all shells</span></div><button type="button" data-copy-target="ss-cmd-q0-manual-gcloud" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-manual-gcloud" class="code-body">gcloud auth login
 gcloud config set project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
 gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
 gcloud auth application-default login
 gcloud auth application-default set-quota-project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span></code></div>
 </div>
-<p>Two browser sign-ins open in Block 0A-2 (CLI login, then ADC login). If your terminal pauses pasted lines during browser auth, run the two <code class="ic">login</code> lines one at a time.</p>
+<p>Two browser sign-ins open above (CLI login, then ADC login). If your terminal pauses pasted lines during browser auth, run the two <code class="ic">login</code> lines one at a time.</p>
 
 <div class="code-card os-bash" style="border-left-color:#34A853;">
-  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">macOS / Linux</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-3-bash" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
-  <div class="prompt-box"><code id="ss-cmd-q0-setup-3-bash" class="code-body">export PATH="$HOME/.local/bin:$PATH"
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">macOS / Linux</span></div><button type="button" data-copy-target="ss-cmd-q0-manual-tools-bash" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-manual-tools-bash" class="code-body">export PATH="$HOME/.local/bin:$PATH"
 command -v uv &gt;/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 uv tool install --upgrade google-agents-cli
 uv tool update-shell
@@ -1258,21 +1276,19 @@ agents-cli --version</code></div>
 </div>
 
 <div class="code-card os-ps" style="border-left-color:#34A853;">
-  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">Windows PowerShell</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-3-ps" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
-  <div class="prompt-box"><code id="ss-cmd-q0-setup-3-ps" class="code-body">$env:Path = "$HOME\.local\bin;$env:Path"
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">Windows PowerShell</span></div><button type="button" data-copy-target="ss-cmd-q0-manual-tools-ps" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-manual-tools-ps" class="code-body">$env:Path = "$HOME\.local\bin;$env:Path"
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" }
 uv tool install --upgrade google-agents-cli
 uv tool update-shell
 agents-cli setup --skip-auth
 agents-cli --version</code></div>
 </div>
-<ol start="2">
-  <li><strong>Block 0B</strong> writes <code class="ic">sleigh-hack/.env</code>. <code class="ic">PLANNER_MODEL</code> starts on your Frontier reasoning model (<code class="ic">FRONTIER_MODEL</code>); Quest 3 sweeps it between <code class="ic">FRONTIER_MODEL</code> and <code class="ic">FAST_MODEL</code>. <code class="ic">IMAGE_MODEL</code> defaults to Nano Banana 3 (<code class="ic">gemini-nano-banana-3</code>) for the optional Quest 4 gift-card step, with <code class="ic">ENABLE_GENMEDIA=false</code> so evals stay fast.</li>
-</ol>
+<p><strong>Manual Block 0B</strong> writes <code class="ic">sleigh-hack/.env</code>. <code class="ic">PLANNER_MODEL</code> starts on your Frontier reasoning model (<code class="ic">FRONTIER_MODEL</code>); Quest 3 sweeps it between <code class="ic">FRONTIER_MODEL</code> and <code class="ic">FAST_MODEL</code>. <code class="ic">IMAGE_MODEL</code> defaults to Nano Banana 3 (<code class="ic">gemini-nano-banana-3</code>) for the optional Quest 4 gift-card step, with <code class="ic">ENABLE_GENMEDIA=false</code> so evals stay fast.</p>
 
 <div class="code-card os-bash" style="border-left-color:#34A853;">
-  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0B &middot; Write .env</span><span class="code-badge">macOS / Linux</span></div><button type="button" data-copy-target="ss-cmd-q0-env-bash" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
-  <div class="prompt-box"><code id="ss-cmd-q0-env-bash" class="code-body">cat &gt; .env &lt;&lt;'EOF'
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0B &middot; Write .env</span><span class="code-badge">macOS / Linux</span></div><button type="button" data-copy-target="ss-cmd-q0-manual-env-bash" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-manual-env-bash" class="code-body">cat &gt; .env &lt;&lt;'EOF'
 GOOGLE_GENAI_USE_ENTERPRISE=TRUE
 GOOGLE_CLOUD_PROJECT=<span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
 GOOGLE_CLOUD_LOCATION=<span class="ph-chip" data-ph-key="MODEL_LOCATION" data-ph-raw="[MODEL_LOCATION]">[MODEL_LOCATION]</span>
@@ -1287,8 +1303,8 @@ EOF</code></div>
 </div>
 
 <div class="code-card os-ps" style="border-left-color:#34A853;">
-  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0B &middot; Write .env (UTF-8, no BOM)</span><span class="code-badge">Windows PowerShell</span></div><button type="button" data-copy-target="ss-cmd-q0-env-ps" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
-  <div class="prompt-box"><code id="ss-cmd-q0-env-ps" class="code-body">[IO.File]::WriteAllText("$PWD/.env", @'
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0B &middot; Write .env (UTF-8, no BOM)</span><span class="code-badge">Windows PowerShell</span></div><button type="button" data-copy-target="ss-cmd-q0-manual-env-ps" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-manual-env-ps" class="code-body">[IO.File]::WriteAllText("$PWD/.env", @'
 GOOGLE_GENAI_USE_ENTERPRISE=TRUE
 GOOGLE_CLOUD_PROJECT=<span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
 GOOGLE_CLOUD_LOCATION=<span class="ph-chip" data-ph-key="MODEL_LOCATION" data-ph-raw="[MODEL_LOCATION]">[MODEL_LOCATION]</span>
@@ -1301,15 +1317,17 @@ SLEIGH_ARTIFACT_DIR=artifacts
 ENABLE_GENMEDIA=false
 '@)</code></div>
 </div>
-<ol start="3">
-  <li><strong>Block 0C</strong> runs the kit's smoke gate: one real one-word call per model. If you plan to run the optional Quest 4 gift-card step, append <code class="ic">--image</code> to verify <code class="ic">[IMAGE_MODEL]</code> too.</li>
+</details>
+
+<ol start="2">
+  <li><strong>Block 0C (standalone smoke re-check).</strong> Automated setup already runs <code class="ic">smoke_check.py</code> (one real one-word call per model); use Block 0C any time you edit <code class="ic">.env</code> or want to re-verify models. If you plan to run the optional Quest 4 gift-card step, append <code class="ic">--image</code> to verify <code class="ic">[IMAGE_MODEL]</code> too.</li>
 </ol>
 
 <div class="code-card" style="border-left-color:#34A853;">
   <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0C &middot; Smoke gate</span><span class="code-badge">all shells</span></div><button type="button" data-copy-target="ss-cmd-q0-smoke" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
   <div class="prompt-box"><code id="ss-cmd-q0-smoke" class="code-body">uv run --with google-genai python sleigh-kit/smoke_check.py</code></div>
 </div>
-<ol start="4">
+<ol start="3">
   <li>Open Antigravity with no folder, reload the window (skills were linked while it ran) and type <code class="ic">/skills</code> in the agent chat. You should see the <code class="ic">google-agents-cli-*</code> skills, for example <code class="ic">google-agents-cli-adk-code</code>, <code class="ic">google-agents-cli-eval</code> and <code class="ic">google-agents-cli-deploy</code>.</li>
 </ol>
 <div class="callout callout-tip"><svg class="w-5 h-5 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b06000" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg><div><strong>Why real calls instead of listing models?</strong> A model can appear in a list and still fail for your project, location or quota. A one-word call proves the exact path your agent will use.</div></div>
@@ -1319,7 +1337,7 @@ ENABLE_GENMEDIA=false
 </div>
 <details class="rescue-drawer not-prose">
   <summary><svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><span>Stuck 5+ minutes past the time-box? Open the rescue drawer</span></summary>
-  <div class="rescue-body"><p>There is no checkpoint before Quest 0. Fix the first FAIL line, then ask event staff after 10 minutes.</p><ul class="plain-list"><li>Pasting shows <code class="ic">00~</code> or <code class="ic">01~</code> prefixes on macOS: switch to <code class="ic">zsh</code> or run <code class="ic">printf '\e[?2004l'</code> in legacy <code class="ic">bash</code>.</li><li><code class="ic">uv: command not found</code> or <code class="ic">agents-cli: command not found</code>: run <code class="ic">export PATH="$HOME/.local/bin:$PATH"</code> (PowerShell: <code class="ic">$env:Path = "$HOME\.local\bin;$env:Path"</code>) and rerun Block 0A-3.</li><li><code class="ic">npx: not found</code> or skills missing: install Node.js 18+, rerun <code class="ic">agents-cli setup --skip-auth</code>, reload Antigravity.</li><li><code class="ic">404</code> or <code class="ic">NOT_FOUND</code> on a model: check <code class="ic">[MODEL_LOCATION]</code> (many models need <code class="ic">global</code>) and the exact ID on the event board.</li><li><code class="ic">PERMISSION_DENIED</code> or <code class="ic">SERVICE_DISABLED</code>: rerun the <code class="ic">gcloud services enable</code> line; ask event staff for Owner or Editor on the project.</li><li>Quota project warning: rerun <code class="ic">gcloud auth application-default set-quota-project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span></code>.</li><li>Smoke gate says a value is a placeholder: refill the variable bar, then rerun Block 0B.</li></ul></div>
+  <div class="rescue-body"><p>There is no checkpoint before Quest 0. Fix the first FAIL line, then ask event staff after 10 minutes.</p><ul class="plain-list"><li>Pasting shows <code class="ic">00~</code> or <code class="ic">01~</code> prefixes on macOS: switch to <code class="ic">zsh</code> or run <code class="ic">printf '\e[?2004l'</code> in legacy <code class="ic">bash</code>.</li><li><code class="ic">uv: command not found</code> or <code class="ic">agents-cli: command not found</code>: run <code class="ic">export PATH="$HOME/.local/bin:$PATH"</code> (PowerShell: <code class="ic">$env:Path = "$HOME\.local\bin;$env:Path"</code>) and rerun Block 0A-2 with <code class="ic">--skip-auth</code> (or Manual Block 0A-3).</li><li><code class="ic">npx: not found</code> or skills missing: install Node.js 18+, rerun <code class="ic">agents-cli setup --skip-auth</code>, reload Antigravity.</li><li><code class="ic">404</code> or <code class="ic">NOT_FOUND</code> on a model: check <code class="ic">[MODEL_LOCATION]</code> (many models need <code class="ic">global</code>) and the exact ID on the event board.</li><li><code class="ic">PERMISSION_DENIED</code> or <code class="ic">SERVICE_DISABLED</code>: rerun the <code class="ic">gcloud services enable</code> line; ask event staff for Owner or Editor on the project.</li><li>Quota project warning: rerun <code class="ic">gcloud auth application-default set-quota-project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span></code>.</li><li>Smoke gate says a value is a placeholder: refill the variable bar, then rerun Block 0A-2 with <code class="ic">--skip-auth</code> (PowerShell: <code class="ic">-SkipAuth</code>) or Manual Block 0B.</li></ul></div>
 </details>
 <p class="reflect not-prose"><strong>Reflect (1 line in your team notes):</strong> Which single FAIL line would have cost your team the most time if you had found it in Quest 5?</p></div>
 </section>
@@ -2056,8 +2074,8 @@ agents-cli eval run --dataset tests/eval/datasets/christmas_chaos.json --config 
           <p>Get your folder, Google Cloud login, <code class="ic">agents-cli</code>, and <code class="ic">Gemini 4 Hydrogen</code> / <code class="ic">Gemini 4 Carbon</code> access ready at the start.</p>
           <p><strong>Prerequisites:</strong> Google Antigravity Desktop IDE, Python 3.11-3.13, <code class="ic">uv</code>, <code class="ic">git</code>, <code class="ic">gcloud</code> CLI (and PowerShell 7+ on Windows).</p>
 
-          <h3>Block 0A: one-time CLI &amp; cloud setup</h3>
-          <p>Run <strong>0A-1</strong>, <strong>0A-2</strong>, and <strong>0A-3</strong> in order so interactive browser logins never collide with tool installation. <strong>macOS tip:</strong> use <code class="ic">zsh</code> (or run <code class="ic">printf '\e[?2004l'</code> in legacy <code class="ic">bash</code>) if pasting shows <code class="ic">00~</code>/<code class="ic">01~</code> prefixes.</p>
+          <h3>Block 0A: automated one-line CLI, cloud &amp; <code class="ic">.env</code> setup</h3>
+          <p>Run <strong>0A-1</strong> and <strong>0A-2</strong> in order (both are single-line commands). Block 0A-2 downloads and runs <code class="ic">setup.sh</code> / <code class="ic">setup.ps1</code> locally so interactive <code class="ic">gcloud</code> sign-in keeps a real TTY, enables required APIs, installs <code class="ic">uv</code> and <code class="ic">agents-cli</code>, writes your <code class="ic">.env</code>, and updates <code class="ic">PATH</code> in the current shell. <strong>macOS tip:</strong> use <code class="ic">zsh</code> (or run <code class="ic">printf '\e[?2004l'</code> in legacy <code class="ic">bash</code>) if pasting shows <code class="ic">00~</code>/<code class="ic">01~</code> prefixes.</p>
 
           <div class="code-card os-bash">
             <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-1 &middot; Create workshop folder</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-1-bash">Copy</button></div>
@@ -2069,41 +2087,60 @@ agents-cli eval run --dataset tests/eval/datasets/christmas_chaos.json --config 
             <pre class="prompt-box"><code class="code-body" id="sf-code-0a-1-ps">New-Item -ItemType Directory -Force -Path sleigh-forge | Out-Null; Set-Location sleigh-forge</code></pre>
           </div>
 
+          <div class="code-card os-bash">
+            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-2 &middot; Run automated setup (setup.sh)</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-2-auto-bash">Copy</button></div>
+            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-2-auto-bash">curl -fsSL https://raw.githubusercontent.com/bensadikgoogle/2026-xmas-agy-hack/main/sleigh-kit/setup.sh -o setup.sh &amp;&amp; bash setup.sh --mode sleigh-forge --project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span> --region <span class="ph-chip" data-ph="REGION">[REGION]</span> --fast-model <span class="ph-chip" data-ph="DEFAULT_MODEL">[DEFAULT_MODEL]</span> --frontier-model <span class="ph-chip" data-ph="LARGE_MODEL">[LARGE_MODEL]</span> &amp;&amp; export PATH="$HOME/.local/bin:$PATH"</code></pre>
+          </div>
+
+          <div class="code-card os-ps">
+            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-2 &middot; Run automated setup (setup.ps1)</span><span class="code-badge">Windows PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-2-auto-ps">Copy</button></div>
+            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-2-auto-ps">Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/bensadikgoogle/2026-xmas-agy-hack/main/sleigh-kit/setup.ps1 -OutFile setup.ps1; &amp; .\setup.ps1 -Mode sleigh-forge -Project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span> -Region <span class="ph-chip" data-ph="REGION">[REGION]</span> -FastModel <span class="ph-chip" data-ph="DEFAULT_MODEL">[DEFAULT_MODEL]</span> -FrontierModel <span class="ph-chip" data-ph="LARGE_MODEL">[LARGE_MODEL]</span>; $env:Path = "$HOME\.local\bin;$env:Path"</code></pre>
+          </div>
+          <p><code class="ic">setup.sh</code> / <code class="ic">setup.ps1</code> opens two browser sign-ins (CLI login, then ADC login), installs <code class="ic">uv</code> + <code class="ic">agents-cli</code>, and writes <code class="ic">.env</code> automatically. Re-run with <code class="ic">--skip-auth</code> (PowerShell: <code class="ic">-SkipAuth</code>) if you edit parameters later.</p>
+
+          <h3>Block 0B: ping Hydrogen &amp; Carbon</h3>
           <div class="code-card">
-            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-2 &middot; Sign in, set project &amp; enable APIs</span><span class="code-badge">all shells</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-2">Copy</button></div>
-            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-2">gcloud auth login
+            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0B &middot; Model ping</span><span class="code-badge">all shells</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0b-ping">Copy</button></div>
+            <pre class="prompt-box"><code class="code-body" id="sf-code-0b-ping">uv run --with google-genai --with python-dotenv python -c "import os; from dotenv import load_dotenv; from google import genai; load_dotenv(override=True); c = genai.Client(); print([(m, c.models.generate_content(model=m, contents='Reply OK').text.strip()) for m in (os.environ['DEFAULT_MODEL'], os.environ['LARGE_MODEL'])])"</code></pre>
+          </div>
+
+          <details class="manual-setup">
+            <summary>Prefer running setup steps manually (gcloud, uv/agents-cli, .env)?</summary>
+
+            <div class="code-card">
+              <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-2 &middot; Sign in, set project &amp; enable APIs</span><span class="code-badge">all shells</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-manual-gcloud">Copy</button></div>
+              <pre class="prompt-box"><code class="code-body" id="sf-code-0a-manual-gcloud">gcloud auth login
 gcloud config set project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
 gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
 gcloud auth application-default login
 gcloud auth application-default set-quota-project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span></code></pre>
-          </div>
-          <p>Two browser sign-ins open in Block 0A-2 (CLI login, then ADC login). If your terminal pauses pasted lines during browser auth, run the two <code class="ic">login</code> lines one at a time.</p>
+            </div>
+            <p>Two browser sign-ins open above (CLI login, then ADC login). If your terminal pauses pasted lines during browser auth, run the two <code class="ic">login</code> lines one at a time.</p>
 
-          <div class="code-card os-bash">
-            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-3-bash">Copy</button></div>
-            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-3-bash">export PATH="$HOME/.local/bin:$PATH"
+            <div class="code-card os-bash">
+              <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-manual-tools-bash">Copy</button></div>
+              <pre class="prompt-box"><code class="code-body" id="sf-code-0a-manual-tools-bash">export PATH="$HOME/.local/bin:$PATH"
 command -v uv &gt;/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 uv tool install --upgrade google-agents-cli
 uv tool update-shell
 agents-cli setup --skip-auth
 agents-cli --version</code></pre>
-          </div>
+            </div>
 
-          <div class="code-card os-ps">
-            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">Windows PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-3-ps">Copy</button></div>
-            <pre class="prompt-box"><code class="code-body" id="sf-code-0a-3-ps">$env:Path = "$HOME\.local\bin;$env:Path"
+            <div class="code-card os-ps">
+              <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">Windows PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-manual-tools-ps">Copy</button></div>
+              <pre class="prompt-box"><code class="code-body" id="sf-code-0a-manual-tools-ps">$env:Path = "$HOME\.local\bin;$env:Path"
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" }
 uv tool install --upgrade google-agents-cli
 uv tool update-shell
 agents-cli setup --skip-auth
 agents-cli --version</code></pre>
-          </div>
-          <p>Confirm <code class="ic">agents-cli --version</code> prints the installed version.</p>
+            </div>
+            <p>Confirm <code class="ic">agents-cli --version</code> prints the installed version.</p>
 
-          <h3>Block 0B: create <code class="ic">.env</code> &amp; ping Hydrogen / Carbon</h3>
-          <div class="code-card os-bash">
-            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0B &middot; Create .env &amp; model ping</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0b-bash">Copy</button></div>
-            <pre class="prompt-box"><code class="code-body" id="sf-code-0b-bash">cat &gt; .env &lt;&lt;'EOF'
+            <div class="code-card os-bash">
+              <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0B &middot; Create .env &amp; model ping</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0b-manual-bash">Copy</button></div>
+              <pre class="prompt-box"><code class="code-body" id="sf-code-0b-manual-bash">cat &gt; .env &lt;&lt;'EOF'
 GOOGLE_GENAI_USE_ENTERPRISE=TRUE
 GOOGLE_GENAI_USE_VERTEXAI=TRUE
 GOOGLE_CLOUD_PROJECT=<span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
@@ -2117,11 +2154,11 @@ ACTIVE_MODEL=<span class="ph-chip" data-ph="DEFAULT_MODEL">[DEFAULT_MODEL]</span
 EOF
 
 uv run --with google-genai --with python-dotenv python -c "import os; from dotenv import load_dotenv; from google import genai; load_dotenv(override=True); c = genai.Client(); print([(m, c.models.generate_content(model=m, contents='Reply OK').text.strip()) for m in (os.environ['DEFAULT_MODEL'], os.environ['LARGE_MODEL'])])"</code></pre>
-          </div>
+            </div>
 
-          <div class="code-card os-ps">
-            <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0B &middot; Create .env &amp; model ping</span><span class="code-badge">Windows PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0b-ps">Copy</button></div>
-            <pre class="prompt-box"><code class="code-body" id="sf-code-0b-ps">[IO.File]::WriteAllText("$PWD/.env", @'
+            <div class="code-card os-ps">
+              <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0B &middot; Create .env &amp; model ping</span><span class="code-badge">Windows PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0b-manual-ps">Copy</button></div>
+              <pre class="prompt-box"><code class="code-body" id="sf-code-0b-manual-ps">[IO.File]::WriteAllText("$PWD/.env", @'
 GOOGLE_GENAI_USE_ENTERPRISE=TRUE
 GOOGLE_GENAI_USE_VERTEXAI=TRUE
 GOOGLE_CLOUD_PROJECT=<span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
@@ -2135,7 +2172,8 @@ ACTIVE_MODEL=<span class="ph-chip" data-ph="DEFAULT_MODEL">[DEFAULT_MODEL]</span
 '@)
 
 uv run --with google-genai --with python-dotenv python -c "import os; from dotenv import load_dotenv; from google import genai; load_dotenv(override=True); c = genai.Client(); print([(m, c.models.generate_content(model=m, contents='Reply OK').text.strip()) for m in (os.environ['DEFAULT_MODEL'], os.environ['LARGE_MODEL'])])"</code></pre>
-          </div>
+            </div>
+          </details>
 
           <div class="callout callout-note">
             <span><strong>Avoiding judge bias in Stage 5:</strong> Built-in <code class="ic">agents-cli eval</code> metrics (<code class="ic">tool_use_quality</code>, <code class="ic">final_response_quality</code>, <code class="ic">hallucination</code>, <code class="ic">safety</code>) run on the managed platform autorater rather than your <code class="ic">ACTIVE_MODEL</code>. If you ever add a custom LLM judge (<code class="ic">JUDGE_MODEL</code>), do <strong>not</strong> assume <span class="ph-chip" data-ph="LARGE_MODEL">[LARGE_MODEL]</span> judging Hydrogen vs Carbon is unbiased: models exhibit <strong>self-preference bias</strong> toward their own outputs. Pin a separate neutral judge (such as <code class="ic">gemini-4-neon</code> or another model family) when available; otherwise keep any fixed judge only to prevent drift across runs, treat its scores as directional, and let deterministic code checks (<code class="ic">hard_invariant_pass</code>) plus built-in metrics decide your winner.</span>

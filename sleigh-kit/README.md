@@ -3,13 +3,31 @@
 Starter kit for the Christmas multi-agent ADK build. Pure-Python simulator,
 frozen contracts, a stdlib Flight Deck, a smoke gate, and workspace rules.
 
-## Quest 0: clone & smoke gate
+## Quest 0: clone, automated setup & smoke gate
 
-Clone the hackathon repository into `sleigh-hack` (which places this kit at `sleigh-hack/sleigh-kit/`), then run the smoke gate from `sleigh-hack/` where your `.env` lives:
+Clone the hackathon repository into `sleigh-hack` (which places this kit at `sleigh-hack/sleigh-kit/`), then run the automated setup script from `sleigh-hack/`. It signs into `gcloud`, sets your project and enables APIs, installs `uv` and `google-agents-cli`, writes `.env`, and runs `smoke_check.py`:
 
 ```bash
-[ -d sleigh-hack ] || git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack
-cd sleigh-hack
+([ -d sleigh-hack ] || git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack) && cd sleigh-hack
+bash sleigh-kit/setup.sh --project <PROJECT_ID> && export PATH="$HOME/.local/bin:$PATH"
+```
+
+Windows PowerShell 7+:
+
+```powershell
+if (-not (Test-Path sleigh-hack)) { git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack }; cd sleigh-hack
+& .\sleigh-kit\setup.ps1 -Project <PROJECT_ID>; $env:Path = "$HOME\.local\bin;$env:Path"
+```
+
+Useful flags:
+- `--mode sleigh-forge` / `-Mode sleigh-forge` writes the Operation Sleigh-Forge `.env` keys (`DEFAULT_MODEL`, `LARGE_MODEL`, `ACTIVE_MODEL`, `GOOGLE_GENAI_USE_VERTEXAI=TRUE`) and skips `smoke_check.py`.
+- `--skip-auth` / `-SkipAuth` skips browser `gcloud auth login` and ADC login when re-running after variable edits.
+- `--skip-smoke` / `-SkipSmoke` skips `smoke_check.py`.
+- Override defaults with `--region`, `--model-location`, `--fast-model`, `--frontier-model`, `--image-model`, or `--env-file` (PowerShell: `-Region`, `-ModelLocation`, `-FastModel`, `-FrontierModel`, `-ImageModel`, `-EnvFile`).
+
+To re-run the smoke gate standalone from `sleigh-hack/` after editing `.env`:
+
+```bash
 uv run --with google-genai python sleigh-kit/smoke_check.py          # add --image for optional Quest 4 gift card
 ```
 
