@@ -68,6 +68,8 @@ def _make_stub_env(
     include_uv: bool = True,
     update_shell_rc: int = 0,
     include_curl_installer: bool = False,
+    iam_binding_rc: int = 0,
+    project_number: str = "123456789012",
 ) -> tuple[dict[str, str], pathlib.Path]:
     """Creates isolated PATH + HOME with mocked gcloud/uv/agents-cli stubs."""
     stub_bin = tmp_path / "stub_bin"
@@ -88,7 +90,16 @@ def _make_stub_env(
             stub_bin / "gcloud",
             "#!/usr/bin/env bash\n"
             f'printf "gcloud %s\\n" "$*" >> "{log_file}"\n'
-            f'printf "gcloud|%s|%s\\n" "${{GOOGLE_API_USE_MTLS_ENDPOINT:-}}" "${{GOOGLE_API_USE_CLIENT_CERTIFICATE:-}}" >> "{tmp_path / "env.log"}"\n',
+            f'printf "gcloud|%s|%s\\n" "${{GOOGLE_API_USE_MTLS_ENDPOINT:-}}" "${{GOOGLE_API_USE_CLIENT_CERTIFICATE:-}}" >> "{tmp_path / "env.log"}"\n'
+            'if [ "${1:-}" = "projects" ] && [ "${2:-}" = "describe" ]; then\n'
+            f'  echo "{project_number}"\n'
+            "fi\n"
+            'if [ "${1:-}" = "projects" ] && [ "${2:-}" = "add-iam-policy-binding" ]; then\n'
+            f'  if [ "{iam_binding_rc}" -ne 0 ]; then\n'
+            '    echo "ERROR: (gcloud.projects.add-iam-policy-binding) User does not have permission to access projects instance" >&2\n'
+            f"    exit {iam_binding_rc}\n"
+            "  fi\n"
+            "fi\n",
         )
 
     uv_stub_body = (
@@ -175,6 +186,7 @@ def test_setup_sh_help_exits_zero(tmp_path):
         assert "--project" in res.stdout
         assert "--mode" in res.stdout
         assert "--skip-auth" in res.stdout
+        assert "--skip-iam" in res.stdout
         assert "--skip-smoke" in res.stdout
     assert log_file.read_text(encoding="utf-8") == ""
 
@@ -242,7 +254,13 @@ def test_setup_sh_sleigh_save_full_mocked_run(tmp_path):
     assert commands == [
         "gcloud auth login",
         "gcloud config set project north-pole-2026",
-        "gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project north-pole-2026",
+        "gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com compute.googleapis.com --project north-pole-2026",
+        "gcloud projects describe north-pole-2026 --format=value(projectNumber)",
+        "gcloud projects add-iam-policy-binding north-pole-2026 --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/cloudbuild.builds.builder --condition=None --quiet",
+        "gcloud projects add-iam-policy-binding north-pole-2026 --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/storage.objectViewer --condition=None --quiet",
+        "gcloud projects add-iam-policy-binding north-pole-2026 --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/artifactregistry.writer --condition=None --quiet",
+        "gcloud projects add-iam-policy-binding north-pole-2026 --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/logging.logWriter --condition=None --quiet",
+        "gcloud projects add-iam-policy-binding north-pole-2026 --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/aiplatform.user --condition=None --quiet",
         "gcloud auth application-default login",
         "gcloud auth application-default set-quota-project north-pole-2026",
         "uv tool install --upgrade google-agents-cli",
@@ -344,13 +362,71 @@ def test_setup_sh_skip_auth_and_skip_smoke_and_update_shell_warning(tmp_path):
     assert not any("smoke_check.py" in c for c in commands)
     assert commands == [
         "gcloud config set project rerun-proj",
-        "gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project rerun-proj",
+        "gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com compute.googleapis.com --project rerun-proj",
+        "gcloud projects describe rerun-proj --format=value(projectNumber)",
+        "gcloud projects add-iam-policy-binding rerun-proj --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/cloudbuild.builds.builder --condition=None --quiet",
+        "gcloud projects add-iam-policy-binding rerun-proj --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/storage.objectViewer --condition=None --quiet",
+        "gcloud projects add-iam-policy-binding rerun-proj --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/artifactregistry.writer --condition=None --quiet",
+        "gcloud projects add-iam-policy-binding rerun-proj --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/logging.logWriter --condition=None --quiet",
+        "gcloud projects add-iam-policy-binding rerun-proj --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/aiplatform.user --condition=None --quiet",
         "gcloud auth application-default set-quota-project rerun-proj",
         "uv tool install --upgrade google-agents-cli",
         "uv tool update-shell",
         "agents-cli setup --skip-auth",
         "agents-cli --version",
     ]
+
+
+def test_setup_sh_iam_binding_failure_warns_and_continues(tmp_path):
+    env, log_file = _make_stub_env(tmp_path, iam_binding_rc=1)
+    env_file = tmp_path / ".env"
+    res = _run_setup(
+        [
+            "--project",
+            "editor-only-proj",
+            "--env-file",
+            str(env_file),
+            "--skip-auth",
+            "--skip-smoke",
+        ],
+        env,
+        tmp_path,
+    )
+    assert res.returncode == 0, res.stderr
+    assert "Warning:" in res.stderr
+    assert "storage.objects.get" in res.stderr
+    assert "123456789012-compute@developer.gserviceaccount.com" in res.stderr
+    assert env_file.is_file()
+
+    commands = log_file.read_text(encoding="utf-8").splitlines()
+    iam_calls = [c for c in commands if c.startswith("gcloud projects add-iam-policy-binding")]
+    assert iam_calls == [
+        "gcloud projects add-iam-policy-binding editor-only-proj --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/cloudbuild.builds.builder --condition=None --quiet",
+    ]
+    assert "agents-cli --version" in commands
+
+
+def test_setup_sh_skip_iam_skips_bindings(tmp_path):
+    env, log_file = _make_stub_env(tmp_path)
+    env_file = tmp_path / ".env"
+    res = _run_setup(
+        [
+            "--project",
+            "fast-rerun-proj",
+            "--env-file",
+            str(env_file),
+            "--skip-auth",
+            "--skip-iam",
+            "--skip-smoke",
+        ],
+        env,
+        tmp_path,
+    )
+    assert res.returncode == 0, res.stderr
+    commands = log_file.read_text(encoding="utf-8").splitlines()
+    assert "gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com compute.googleapis.com --project fast-rerun-proj" in commands
+    assert not any("add-iam-policy-binding" in c for c in commands)
+    assert not any("projects describe" in c for c in commands)
 
 
 def test_setup_sh_auto_installs_uv_when_missing(tmp_path):
@@ -395,12 +471,13 @@ def test_setup_ps1_parameter_parity_syntax_and_keys():
         '[string]$ImageModel = "gemini-nano-banana-3"',
         '[string]$EnvFile = ".env"',
         "[switch]$SkipAuth",
+        "[switch]$SkipIam",
         "[switch]$SkipSmoke",
     )
     for snippet in expected_params:
         assert snippet in text, f"missing expected PowerShell param: {snippet}"
 
-    # Error handling, PATH handling, UTF-8 no BOM, numbered steps, and commands.
+    # Error handling, PATH handling, UTF-8 no BOM, numbered steps, IAM roles, and commands.
     for required in (
         '$ErrorActionPreference = "Stop"',
         "$LASTEXITCODE",
@@ -415,6 +492,16 @@ def test_setup_ps1_parameter_parity_syntax_and_keys():
         "[4/5]",
         "[5/5]",
         '$HOME\\.local\\bin',
+        "compute.googleapis.com",
+        "-SkipIam",
+        "projectNumber",
+        "-compute@developer.gserviceaccount.com",
+        "--condition=None",
+        "roles/cloudbuild.builds.builder",
+        "roles/storage.objectViewer",
+        "roles/artifactregistry.writer",
+        "roles/logging.logWriter",
+        "roles/aiplatform.user",
     ):
         assert required in text, f"missing in setup.ps1: {required}"
 

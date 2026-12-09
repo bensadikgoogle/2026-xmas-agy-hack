@@ -15,13 +15,14 @@ FRONTIER_MODEL="gemini-4-carbon"
 IMAGE_MODEL="gemini-nano-banana-3"
 ENV_FILE=".env"
 SKIP_AUTH=0
+SKIP_IAM=0
 SKIP_SMOKE=0
 
 usage() {
   cat <<'EOF'
 Usage: setup.sh --project <PROJECT_ID> [options]
 
-Automates Google Cloud auth/APIs, uv + google-agents-cli install, .env generation,
+Automates Google Cloud auth/APIs/IAM, uv + google-agents-cli install, .env generation,
 and (in sleigh-save mode) the Quest 0 smoke gate.
 
 Required:
@@ -37,6 +38,7 @@ Options:
   --image-model <MODEL>         Image model ID for sleigh-save (default: gemini-nano-banana-3)
   --env-file <PATH>             Path to write .env file (default: .env)
   --skip-auth                   Skip browser gcloud auth login & ADC login (useful on re-runs)
+  --skip-iam                    Skip IAM role bindings on the default Compute Engine service account
   --skip-smoke                  Skip running smoke_check.py
   -h, --help                    Show this help message and exit
 EOF
@@ -156,6 +158,10 @@ while [ "$#" -gt 0 ]; do
       SKIP_AUTH=1
       shift
       ;;
+    --skip-iam)
+      SKIP_IAM=1
+      shift
+      ;;
     --skip-smoke)
       SKIP_SMOKE=1
       shift
@@ -224,7 +230,36 @@ gcloud services enable \
   run.googleapis.com \
   cloudbuild.googleapis.com \
   artifactregistry.googleapis.com \
+  compute.googleapis.com \
   --project "$PROJECT_ID"
+
+if [ "$SKIP_IAM" -eq 0 ]; then
+  PROJECT_NUMBER=""
+  if PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')" && [ -n "$PROJECT_NUMBER" ]; then
+    COMPUTE_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
+    echo "Granting Cloud Build / Vertex AI roles to ${COMPUTE_SA}..."
+    for _role in \
+      roles/cloudbuild.builds.builder \
+      roles/storage.objectViewer \
+      roles/artifactregistry.writer \
+      roles/logging.logWriter \
+      roles/aiplatform.user; do
+      if ! gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+        --member="serviceAccount:${COMPUTE_SA}" \
+        --role="$_role" \
+        --condition=None \
+        --quiet >/dev/null; then
+        echo "Warning: Could not grant ${_role} to ${COMPUTE_SA} (likely insufficient IAM permissions, e.g. Editor-only)." >&2
+        echo "Warning: If Cloud Run builds fail with a 403 storage.objects.get error on run-sources-*, ask a project admin to grant roles/cloudbuild.builds.builder, roles/storage.objectViewer, roles/artifactregistry.writer, roles/logging.logWriter, and roles/aiplatform.user to ${COMPUTE_SA}." >&2
+        break
+      fi
+    done
+  else
+    echo "Warning: Could not resolve projectNumber for '${PROJECT_ID}'; skipping Compute Engine default service account IAM bindings." >&2
+  fi
+else
+  echo "Skipping Compute Engine default service account IAM bindings (--skip-iam)."
+fi
 
 if [ "$SKIP_AUTH" -eq 0 ]; then
   gcloud auth application-default login

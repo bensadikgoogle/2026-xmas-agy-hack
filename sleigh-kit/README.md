@@ -5,7 +5,7 @@ frozen contracts, a stdlib Flight Deck, a smoke gate, and workspace rules.
 
 ## Quest 0: clone, automated setup & smoke gate
 
-Clone the hackathon repository into `sleigh-hack` (which places this kit at `sleigh-hack/sleigh-kit/`), then run the automated setup script from `sleigh-hack/`. It signs into `gcloud`, sets your project and enables APIs, installs `uv` and `google-agents-cli`, writes `.env`, and runs `smoke_check.py`:
+Clone the hackathon repository into `sleigh-hack` (which places this kit at `sleigh-hack/sleigh-kit/`), then run the automated setup script from `sleigh-hack/`. It signs into `gcloud`, sets your project and enables APIs (including `compute.googleapis.com`), binds the 5 required Cloud Build / Vertex AI roles (`roles/cloudbuild.builds.builder`, `roles/storage.objectViewer`, `roles/artifactregistry.writer`, `roles/logging.logWriter`, `roles/aiplatform.user`) on the default Compute Engine service account (`<PROJECT_NUMBER>-compute@developer.gserviceaccount.com`) for brand-new projects (warning non-fatally if your account is Editor-only), installs `uv` and `google-agents-cli`, writes `.env`, and runs `smoke_check.py`:
 
 ```bash
 ([ -d sleigh-hack ] || git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack) && cd sleigh-hack
@@ -22,6 +22,7 @@ if (-not (Test-Path sleigh-hack)) { git clone https://github.com/bensadikgoogle/
 Useful flags:
 - `--mode sleigh-forge` / `-Mode sleigh-forge` writes the Operation Sleigh-Forge `.env` keys (`DEFAULT_MODEL`, `LARGE_MODEL`, `ACTIVE_MODEL`, `GOOGLE_GENAI_USE_VERTEXAI=TRUE`) and skips `smoke_check.py`.
 - `--skip-auth` / `-SkipAuth` skips browser `gcloud auth login` and ADC login when re-running after variable edits.
+- `--skip-iam` / `-SkipIam` skips IAM role bindings on the default Compute Engine service account.
 - `--skip-smoke` / `-SkipSmoke` skips `smoke_check.py`.
 - Override defaults with `--region`, `--model-location`, `--fast-model`, `--frontier-model`, `--image-model`, or `--env-file` (PowerShell: `-Region`, `-ModelLocation`, `-FastModel`, `-FrontierModel`, `-ImageModel`, `-EnvFile`).
 

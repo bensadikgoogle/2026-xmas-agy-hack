@@ -33,6 +33,8 @@ param(
 
     [switch]$SkipAuth,
 
+    [switch]$SkipIam,
+
     [switch]$SkipSmoke
 )
 
@@ -56,6 +58,7 @@ Options:
   -ImageModel <MODEL>           Image model ID for sleigh-save (default: gemini-nano-banana-3)
   -EnvFile <PATH>               Path to write .env file (default: .env)
   -SkipAuth                     Skip browser gcloud auth login & ADC login (useful on re-runs)
+  -SkipIam                      Skip IAM role bindings on the default Compute Engine service account
   -SkipSmoke                    Skip running smoke_check.py
 "@
 }
@@ -115,8 +118,40 @@ Invoke-Checked -Command "gcloud" -Arguments @(
     "run.googleapis.com",
     "cloudbuild.googleapis.com",
     "artifactregistry.googleapis.com",
+    "compute.googleapis.com",
     "--project", $Project
 )
+
+if (-not $SkipIam) {
+    $projectNumber = (& gcloud projects describe $Project --format="value(projectNumber)" | Out-String).Trim()
+    if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($projectNumber)) {
+        $computeSa = "${projectNumber}-compute@developer.gserviceaccount.com"
+        Write-Host "Granting Cloud Build / Vertex AI roles to $computeSa..."
+        $iamRoles = @(
+            "roles/cloudbuild.builds.builder",
+            "roles/storage.objectViewer",
+            "roles/artifactregistry.writer",
+            "roles/logging.logWriter",
+            "roles/aiplatform.user"
+        )
+        foreach ($role in $iamRoles) {
+            & gcloud projects add-iam-policy-binding $Project `
+                "--member=serviceAccount:$computeSa" `
+                "--role=$role" `
+                "--condition=None" `
+                "--quiet" | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                Write-Warning "Could not grant $role to $computeSa (likely insufficient IAM permissions, e.g. Editor-only)."
+                Write-Warning "If Cloud Run builds fail with a 403 storage.objects.get error on run-sources-*, ask a project admin to grant roles/cloudbuild.builds.builder, roles/storage.objectViewer, roles/artifactregistry.writer, roles/logging.logWriter, and roles/aiplatform.user to $computeSa."
+                break
+            }
+        }
+    } else {
+        Write-Warning "Could not resolve projectNumber for '$Project'; skipping Compute Engine default service account IAM bindings."
+    }
+} else {
+    Write-Host "Skipping Compute Engine default service account IAM bindings (-SkipIam)."
+}
 
 if (-not $SkipAuth) {
     Invoke-Checked -Command "gcloud" -Arguments @("auth", "application-default", "login")

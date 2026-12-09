@@ -1250,20 +1250,35 @@ body {
   <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-2 &middot; Run automated setup (setup.ps1)</span><span class="code-badge">Windows PowerShell</span></div><button type="button" data-copy-target="ss-cmd-q0-setup-auto-ps" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
   <div class="prompt-box"><code id="ss-cmd-q0-setup-auto-ps" class="code-body">&amp; .\sleigh-kit\setup.ps1 -Project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span> -Region <span class="ph-chip" data-ph-key="REGION" data-ph-raw="[REGION]">[REGION]</span> -ModelLocation <span class="ph-chip" data-ph-key="MODEL_LOCATION" data-ph-raw="[MODEL_LOCATION]">[MODEL_LOCATION]</span> -FastModel <span class="ph-chip" data-ph-key="FAST_MODEL" data-ph-raw="[FAST_MODEL]">[FAST_MODEL]</span> -FrontierModel <span class="ph-chip" data-ph-key="FRONTIER_MODEL" data-ph-raw="[FRONTIER_MODEL]">[FRONTIER_MODEL]</span> -ImageModel <span class="ph-chip" data-ph-key="IMAGE_MODEL" data-ph-raw="[IMAGE_MODEL]">[IMAGE_MODEL]</span>; $env:Path = "$HOME\.local\bin;$env:Path"</code></div>
 </div>
-<p><code class="ic">setup.sh</code> / <code class="ic">setup.ps1</code> opens two browser sign-ins (CLI login, then ADC login), creates <code class="ic">.env</code>, and runs <code class="ic">smoke_check.py</code> automatically. If you edit variables later and re-run, pass <code class="ic">--skip-auth</code> (PowerShell: <code class="ic">-SkipAuth</code>) to skip browser sign-in.</p>
+<p><code class="ic">setup.sh</code> / <code class="ic">setup.ps1</code> opens two browser sign-ins (CLI login, then ADC login), enables required APIs (including <code class="ic">compute.googleapis.com</code>) and binds the 5 Cloud Build / Vertex AI roles on the default Compute Engine service account for brand-new projects (warning non-fatally if your account is Editor-only), creates <code class="ic">.env</code>, and runs <code class="ic">smoke_check.py</code> automatically. If you edit variables later and re-run, pass <code class="ic">--skip-auth</code> (PowerShell: <code class="ic">-SkipAuth</code>) to skip browser sign-in.</p>
 
 <details class="manual-setup">
   <summary>Prefer running setup steps manually (Blocks 0A-2, 0A-3, 0B)?</summary>
 
-<div class="code-card" style="border-left-color:#34A853;">
-  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-2 &middot; Sign in, set project &amp; enable APIs</span><span class="code-badge">all shells</span></div><button type="button" data-copy-target="ss-cmd-q0-manual-gcloud" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
-  <div class="prompt-box"><code id="ss-cmd-q0-manual-gcloud" class="code-body">gcloud auth login
+<div class="code-card os-bash" style="border-left-color:#34A853;">
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-2 &middot; Sign in, enable APIs &amp; bind Compute SA IAM</span><span class="code-badge">macOS / Linux</span></div><button type="button" data-copy-target="ss-cmd-q0-manual-gcloud-bash" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-manual-gcloud-bash" class="code-body">gcloud auth login
 gcloud config set project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
-gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
+gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com compute.googleapis.com --project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
+PROJECT_NUMBER=$(gcloud projects describe <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span> --format='value(projectNumber)')
+for ROLE in roles/cloudbuild.builds.builder roles/storage.objectViewer roles/artifactregistry.writer roles/logging.logWriter roles/aiplatform.user; do
+  gcloud projects add-iam-policy-binding <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span> --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" --role="$ROLE" --condition=None --quiet
+done
 gcloud auth application-default login
 gcloud auth application-default set-quota-project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span></code></div>
 </div>
-<p>Two browser sign-ins open above (CLI login, then ADC login). If your terminal pauses pasted lines during browser auth, run the two <code class="ic">login</code> lines one at a time.</p>
+
+<div class="code-card os-ps" style="border-left-color:#34A853;">
+  <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-2 &middot; Sign in, enable APIs &amp; bind Compute SA IAM</span><span class="code-badge">Windows PowerShell</span></div><button type="button" data-copy-target="ss-cmd-q0-manual-gcloud-ps" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
+  <div class="prompt-box"><code id="ss-cmd-q0-manual-gcloud-ps" class="code-body">gcloud auth login
+gcloud config set project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
+gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com compute.googleapis.com --project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span>
+$PROJECT_NUMBER = gcloud projects describe <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span> --format="value(projectNumber)"
+foreach ($ROLE in @("roles/cloudbuild.builds.builder","roles/storage.objectViewer","roles/artifactregistry.writer","roles/logging.logWriter","roles/aiplatform.user")) { gcloud projects add-iam-policy-binding <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span> --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" --role="$ROLE" --condition=None --quiet }
+gcloud auth application-default login
+gcloud auth application-default set-quota-project <span class="ph-chip" data-ph-key="PROJECT_ID" data-ph-raw="[PROJECT_ID]">[PROJECT_ID]</span></code></div>
+</div>
+<p>Two browser sign-ins open above (CLI login, then ADC login). If your terminal pauses pasted lines during browser auth, run the two <code class="ic">login</code> lines one at a time. The IAM loop grants the default Compute Engine service account the 5 Cloud Build / Vertex AI roles required on brand-new projects (Editor-only accounts on pre-provisioned org projects can skip the loop).</p>
 
 <div class="code-card os-bash" style="border-left-color:#34A853;">
   <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">macOS / Linux</span></div><button type="button" data-copy-target="ss-cmd-q0-manual-tools-bash" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
@@ -1543,7 +1558,8 @@ agents-cli deploy --list --project <span class="ph-chip" data-ph-key="PROJECT_ID
 <div class="code-card" style="border-left-color:#FBBC05;">
   <div class="code-head"><div class="code-title-wrap"><span class="code-title">Restore quest-2-done (all shells)</span></div><button type="button" data-copy-target="ss-rescue-q2" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
   <div class="prompt-box"><code id="ss-rescue-q2" class="code-body">uv run python ../sleigh-kit/install_kit.py . --checkpoint 2</code></div>
-</div></div>
+</div>
+<ul class="plain-list"><li><strong>Cloud Run deploy fails with <code class="ic">403</code> / <code class="ic">storage.objects.get</code> on <code class="ic">run-sources-*</code>:</strong> rerun <code class="ic">setup.sh --skip-auth --skip-smoke</code> (PowerShell: <code class="ic">setup.ps1 -SkipAuth -SkipSmoke</code>) or Manual Block 0A-2 to enable <code class="ic">compute.googleapis.com</code> and grant the 5 Cloud Build / Vertex AI roles to <code class="ic">&lt;PROJECT_NUMBER&gt;-compute@developer.gserviceaccount.com</code> (or ask a project admin if you only have Editor).</li></ul></div>
 </details>
 <p class="reflect not-prose"><strong>Reflect (1 line in your team notes):</strong> Which file would two agents have fought over if the tasks had not named their files?</p></div>
 </section>
@@ -2110,7 +2126,7 @@ agents-cli eval run --dataset tests/eval/datasets/christmas_chaos.json --config 
             <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 0A-2 &middot; Run automated setup (setup.ps1)</span><span class="code-badge">Windows PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-2-auto-ps">Copy</button></div>
             <pre class="prompt-box"><code class="code-body" id="sf-code-0a-2-auto-ps">Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/bensadikgoogle/2026-xmas-agy-hack/main/sleigh-kit/setup.ps1 -OutFile setup.ps1; &amp; .\setup.ps1 -Mode sleigh-forge -Project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span> -Region <span class="ph-chip" data-ph="REGION">[REGION]</span> -FastModel <span class="ph-chip" data-ph="DEFAULT_MODEL">[DEFAULT_MODEL]</span> -FrontierModel <span class="ph-chip" data-ph="LARGE_MODEL">[LARGE_MODEL]</span>; $env:Path = "$HOME\.local\bin;$env:Path"</code></pre>
           </div>
-          <p><code class="ic">setup.sh</code> / <code class="ic">setup.ps1</code> opens two browser sign-ins (CLI login, then ADC login), installs <code class="ic">uv</code> + <code class="ic">agents-cli</code>, and writes <code class="ic">.env</code> automatically. Re-run with <code class="ic">--skip-auth</code> (PowerShell: <code class="ic">-SkipAuth</code>) if you edit parameters later.</p>
+          <p><code class="ic">setup.sh</code> / <code class="ic">setup.ps1</code> opens two browser sign-ins (CLI login, then ADC login), enables required APIs (including <code class="ic">compute.googleapis.com</code>) and binds the 5 Cloud Build / Vertex AI roles on the default Compute Engine service account for brand-new projects (warning non-fatally if your account is Editor-only), installs <code class="ic">uv</code> + <code class="ic">agents-cli</code>, and writes <code class="ic">.env</code> automatically. Re-run with <code class="ic">--skip-auth</code> (PowerShell: <code class="ic">-SkipAuth</code>) if you edit parameters later.</p>
 
           <h3>Block 0B: ping Hydrogen &amp; Carbon</h3>
           <div class="code-card">
@@ -2121,15 +2137,30 @@ agents-cli eval run --dataset tests/eval/datasets/christmas_chaos.json --config 
           <details class="manual-setup">
             <summary>Prefer running setup steps manually (gcloud, uv/agents-cli, .env)?</summary>
 
-            <div class="code-card">
-              <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-2 &middot; Sign in, set project &amp; enable APIs</span><span class="code-badge">all shells</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-manual-gcloud">Copy</button></div>
-              <pre class="prompt-box"><code class="code-body" id="sf-code-0a-manual-gcloud">gcloud auth login
+            <div class="code-card os-bash">
+              <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-2 &middot; Sign in, enable APIs &amp; bind Compute SA IAM</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-manual-gcloud-bash">Copy</button></div>
+              <pre class="prompt-box"><code class="code-body" id="sf-code-0a-manual-gcloud-bash">gcloud auth login
 gcloud config set project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
-gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
+gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com compute.googleapis.com --project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
+PROJECT_NUMBER=$(gcloud projects describe <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span> --format='value(projectNumber)')
+for ROLE in roles/cloudbuild.builds.builder roles/storage.objectViewer roles/artifactregistry.writer roles/logging.logWriter roles/aiplatform.user; do
+  gcloud projects add-iam-policy-binding <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span> --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" --role="$ROLE" --condition=None --quiet
+done
 gcloud auth application-default login
 gcloud auth application-default set-quota-project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span></code></pre>
             </div>
-            <p>Two browser sign-ins open above (CLI login, then ADC login). If your terminal pauses pasted lines during browser auth, run the two <code class="ic">login</code> lines one at a time.</p>
+
+            <div class="code-card os-ps">
+              <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-2 &middot; Sign in, enable APIs &amp; bind Compute SA IAM</span><span class="code-badge">Windows PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-manual-gcloud-ps">Copy</button></div>
+              <pre class="prompt-box"><code class="code-body" id="sf-code-0a-manual-gcloud-ps">gcloud auth login
+gcloud config set project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
+gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com compute.googleapis.com --project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span>
+$PROJECT_NUMBER = gcloud projects describe <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span> --format="value(projectNumber)"
+foreach ($ROLE in @("roles/cloudbuild.builds.builder","roles/storage.objectViewer","roles/artifactregistry.writer","roles/logging.logWriter","roles/aiplatform.user")) { gcloud projects add-iam-policy-binding <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span> --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" --role="$ROLE" --condition=None --quiet }
+gcloud auth application-default login
+gcloud auth application-default set-quota-project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span></code></pre>
+            </div>
+            <p>Two browser sign-ins open above (CLI login, then ADC login). If your terminal pauses pasted lines during browser auth, run the two <code class="ic">login</code> lines one at a time. The IAM loop grants the default Compute Engine service account the 5 Cloud Build / Vertex AI roles required on brand-new projects (Editor-only accounts on pre-provisioned org projects can skip the loop).</p>
 
             <div class="code-card os-bash">
               <div class="code-head"><div class="code-title-wrap"><span class="code-title">Manual Block 0A-3 &middot; Install uv &amp; agents-cli</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-0a-manual-tools-bash">Copy</button></div>
@@ -2913,6 +2944,10 @@ while ($true) {
           <div class="code-card dep-cloudrun os-ps">
             <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 6B &middot; Deploy</span><span class="code-badge">Cloud Run &middot; PowerShell 7</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-6b-cr-ps">Copy</button></div>
             <pre class="prompt-box"><code class="code-body" id="sf-code-6b-cr-ps">agents-cli deploy -d cloud_run --project <span class="ph-chip" data-ph="PROJECT_ID">[PROJECT_ID]</span> --region <span class="ph-chip" data-ph="REGION">[REGION]</span> --service-name <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>-<span class="ph-chip" data-ph="TEAM">[TEAM]</span> --min-instances 0 --no-confirm-project --no-agent-identity</code></pre>
+          </div>
+
+          <div class="callout callout-tip dep-cloudrun">
+            <span><strong>Cloud Run deploy fails with <code class="ic">403</code> / <code class="ic">storage.objects.get</code> on <code class="ic">run-sources-*</code>?</strong> Rerun <code class="ic">setup.sh --mode sleigh-forge --skip-auth</code> (PowerShell: <code class="ic">setup.ps1 -Mode sleigh-forge -SkipAuth</code>) or Manual Block 0A-2 to enable <code class="ic">compute.googleapis.com</code> and grant the 5 Cloud Build / Vertex AI roles to <code class="ic">&lt;PROJECT_NUMBER&gt;-compute@developer.gserviceaccount.com</code> (or ask a project admin if you only have Editor).</span>
           </div>
 
           <h3>Block 6C: test your live cloud agent</h3>
