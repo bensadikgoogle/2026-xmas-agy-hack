@@ -181,6 +181,9 @@ if ($Mode -eq "sleigh-save") {
         "IMAGE_MODEL=$ImageModel"
         "SLEIGH_ARTIFACT_DIR=artifacts"
         "ENABLE_GENMEDIA=false"
+        "# Avoid aiplatform.mtls.googleapis.com errors on corp-managed laptops (remove if your org enforces Certificate-Based Access)"
+        "GOOGLE_API_USE_MTLS_ENDPOINT=never"
+        "GOOGLE_API_USE_CLIENT_CERTIFICATE=false"
     )
 } else {
     $envLines = @(
@@ -192,6 +195,9 @@ if ($Mode -eq "sleigh-save") {
         "DEFAULT_MODEL=$FastModel"
         "LARGE_MODEL=$FrontierModel"
         "ACTIVE_MODEL=$FastModel"
+        "# Avoid aiplatform.mtls.googleapis.com errors on corp-managed laptops (remove if your org enforces Certificate-Based Access)"
+        "GOOGLE_API_USE_MTLS_ENDPOINT=never"
+        "GOOGLE_API_USE_CLIENT_CERTIFICATE=false"
         "# Optional: only set JUDGE_MODEL if you add a custom LLM judge; pick a neutral model (e.g. gemini-4-neon) rather than a candidate model"
         "# JUDGE_MODEL=gemini-4-neon"
     )
@@ -212,6 +218,8 @@ Write-Host "Wrote $resolvedEnvFile."
 Write-Host "[4/5] Running Quest 0 smoke gate..."
 $smokeScript = Join-Path $PSScriptRoot "smoke_check.py"
 if ($Mode -eq "sleigh-save" -and -not $SkipSmoke -and (Test-Path -LiteralPath $smokeScript -PathType Leaf)) {
+    $env:GOOGLE_API_USE_MTLS_ENDPOINT = "never"
+    $env:GOOGLE_API_USE_CLIENT_CERTIFICATE = "false"
     Invoke-Checked -Command "uv" -Arguments @(
         "run", "--with", "google-genai",
         "python", $smokeScript,

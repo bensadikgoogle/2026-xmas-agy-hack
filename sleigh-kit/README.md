@@ -25,6 +25,8 @@ Useful flags:
 - `--skip-smoke` / `-SkipSmoke` skips `smoke_check.py`.
 - Override defaults with `--region`, `--model-location`, `--fast-model`, `--frontier-model`, `--image-model`, or `--env-file` (PowerShell: `-Region`, `-ModelLocation`, `-FastModel`, `-FrontierModel`, `-ImageModel`, `-EnvFile`).
 
+Both setup modes (and `env.example`) include `GOOGLE_API_USE_MTLS_ENDPOINT=never` and `GOOGLE_API_USE_CLIENT_CERTIFICATE=false` so corp-managed laptops avoid `aiplatform.mtls.googleapis.com` errors; organizations that enforce Certificate-Based Access can remove those two lines from `.env`.
+
 To re-run the smoke gate standalone from `sleigh-hack/` after editing `.env`:
 
 ```bash

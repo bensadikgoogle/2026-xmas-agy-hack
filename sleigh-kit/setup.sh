@@ -280,6 +280,9 @@ PLANNER_MODEL=${FRONTIER_MODEL}
 IMAGE_MODEL=${IMAGE_MODEL}
 SLEIGH_ARTIFACT_DIR=artifacts
 ENABLE_GENMEDIA=false
+# Avoid aiplatform.mtls.googleapis.com errors on corp-managed laptops (remove if your org enforces Certificate-Based Access)
+GOOGLE_API_USE_MTLS_ENDPOINT=never
+GOOGLE_API_USE_CLIENT_CERTIFICATE=false
 EOF
 else
   cat > "$TMP_ENV" <<EOF
@@ -291,6 +294,9 @@ DEPLOY_REGION=${REGION}
 DEFAULT_MODEL=${FAST_MODEL}
 LARGE_MODEL=${FRONTIER_MODEL}
 ACTIVE_MODEL=${FAST_MODEL}
+# Avoid aiplatform.mtls.googleapis.com errors on corp-managed laptops (remove if your org enforces Certificate-Based Access)
+GOOGLE_API_USE_MTLS_ENDPOINT=never
+GOOGLE_API_USE_CLIENT_CERTIFICATE=false
 # Optional: only set JUDGE_MODEL if you add a custom LLM judge; pick a neutral model (e.g. gemini-4-neon) rather than a candidate model
 # JUDGE_MODEL=gemini-4-neon
 EOF
@@ -302,6 +308,8 @@ echo "Wrote $ENV_FILE."
 
 echo "[4/5] Running Quest 0 smoke gate..."
 if [ "$MODE" = "sleigh-save" ] && [ "$SKIP_SMOKE" -eq 0 ] && [ -f "$SCRIPT_DIR/smoke_check.py" ]; then
+  export GOOGLE_API_USE_MTLS_ENDPOINT=never
+  export GOOGLE_API_USE_CLIENT_CERTIFICATE=false
   uv run --with google-genai python "$SCRIPT_DIR/smoke_check.py" --env-file "$ENV_FILE"
 elif [ "$SKIP_SMOKE" -eq 1 ]; then
   echo "Skipped smoke_check.py (--skip-smoke)."

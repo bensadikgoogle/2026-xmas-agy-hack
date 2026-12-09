@@ -98,7 +98,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"SMOKE GATE: FAIL ({len(problems)})")
         return 1
 
-    os.environ.update(env)  # the client reads project, location and backend from env
+    # Propagate .env keys (project, location, backend, and mTLS settings) before genai.Client().
+    for key, value in env.items():
+        os.environ[key] = value
     from google import genai
     from google.genai import types
 
