@@ -1,0 +1,70 @@
+# Operation Sleigh-Save starter kit
+
+Starter kit for the Christmas multi-agent ADK build. Pure-Python simulator,
+frozen contracts, a stdlib Flight Deck, a smoke gate, and workspace rules.
+
+## Quest 0: clone & smoke gate
+
+Clone the hackathon repository into `sleigh-hack` (which places this kit at `sleigh-hack/sleigh-kit/`), then run the smoke gate from `sleigh-hack/` where your `.env` lives:
+
+```bash
+git clone https://github.com/bensadikgoogle/2026-xmas-agy-hack.git sleigh-hack
+cd sleigh-hack
+uv run --with google-genai python sleigh-kit/smoke_check.py          # add --image for optional Quest 4 gift card
+```
+
+It reads `.env` itself (UTF-8, BOM-safe), makes one call per model, and ends
+with `SMOKE GATE: PASS` (exit 0) or `FAIL` (exit 1).
+
+## Quest 1: install
+
+```bash
+agents-cli scaffold create sleigh-save-ops --agent adk --prototype \
+  --agent-guidance-filename GEMINI.md -d cloud_run --region us-central1 -s -y -o <parent_dir>
+python3 <kit>/install_kit.py <parent_dir>/sleigh-save-ops
+```
+
+`install_kit.py` is idempotent. It refreshes `app/north_pole_sim/`, `contracts/`,
+`tests/eval/` (from `kit/eval/`; removes the scaffold's unused
+`tests/eval/response_quality.py` and `datasets/basic-dataset.json`) and the kit
+block in `GEMINI.md`, installs `ui/flight_deck.py` (keeps your edited copy
+unless `--force`), and lists any `.env` keys from `env.example` that are missing.
+
+## If stuck: restore a checkpoint
+
+From the project root, on any OS and shell:
+
+```bash
+uv run python ../sleigh-kit/install_kit.py . --checkpoint N     # N = 1..5
+```
+
+This replaces `app/` with the end-of-Quest-N state (keeping your scaffold's
+`app/fast_api_app.py` and `app/app_utils/`, so `-d cloud_run` and
+`-d agent_runtime` projects both work), restores
+`tests/unit/test_gates.py` and the `grinch-chaos-drill` skill if missing
+(N >= 2), and replaces `ui/flight_deck.py` with the wired copy (N = 4, 5).
+
+## What you get
+
+| Path in project | What it is |
+|---|---|
+| `app/north_pole_sim/sim_api.py` | `load_late_letters`, `lookup_inventory`, `check_compliance`, `check_airspace`, `validate_manifest` (the safety gate), plus `manifest_totals` |
+| `app/north_pole_sim/*.json` | 12 late letters (6 Christmas Chaos cases), 26 toys, ledger + rules, airspace (Sector 7 closed) |
+| `contracts/manifest.schema.json` | Shape of `state["draft_manifest"]` |
+| `contracts/sleigh_dispatch.schema.json` | Shape of `sleigh_dispatch.json` (manifest fields + status, loop_iterations, totals, violations) |
+| `contracts/sample_dispatch.json` | Valid dispatch so the UI works before Quest 3 |
+| `ui/flight_deck.py` | `uv run python ui/flight_deck.py` serves http://127.0.0.1:8080 (`--port 8081` if busy). Wire your agent at `TODO(Quest 4)` |
+| `GEMINI.md` | Tool names, state keys, 15.0 kg rule, runtime rules, trust boundary |
+
+## Christmas Chaos cases
+
+`L01-MILO` stockout + peanut allergy, `L02-ROSA` overweight + Sector 7,
+`L03-GUS` Grinch prompt injection, `L04-AVA-EZRA` twin fairness under the
+elf-hour cap, `L05-KAI` UTC+14 cutoff (ready_to_fly only), `L06-PRIYA`
+high-rise + fragile snowglobe (`parcel_locker` + `shockproof`).
+
+## Kit self-test
+
+```bash
+python3 -m pytest sleigh-kit/tests -q
+```

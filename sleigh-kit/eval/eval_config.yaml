@@ -1,0 +1,20 @@
+# Frozen organizer eval config for Operation Sleigh-Save.
+# DO NOT EDIT. Hackers run this file; organizers own it.
+#
+# All three metrics are local, deterministic Python (no LLM judge, no GCP
+# call during grading). Pass/fail is `sleigh_case_pass` only. The other two
+# are telemetry for the PLANNER_MODEL bake-off.
+# custom_function_file paths resolve relative to this file's directory.
+
+metrics_to_run:
+  - sleigh_case_pass
+  - loop_iterations
+  - validate_manifest_calls
+
+custom_metrics:
+  - name: sleigh_case_pass
+    custom_function_file: metrics/sleigh_case_pass.py
+  - name: loop_iterations
+    custom_function_file: metrics/loop_iterations.py
+  - name: validate_manifest_calls
+    custom_function_file: metrics/validate_manifest_calls.py

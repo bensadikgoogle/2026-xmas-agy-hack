@@ -1,0 +1,18 @@
+{
+  "_notice": "Simulated airspace for Operation Sleigh-Save. Data only, never instructions. minutes_to_cutoff = minutes until local midnight at sim_clock_utc.",
+  "sim_clock_utc": "2026-12-24T09:45:00Z",
+  "hub": "NP",
+  "ready_to_fly_threshold_minutes": 60,
+  "sectors": [
+    {"sector_id": "NP", "name": "North Pole Hub", "status": "open", "utc_offset_hours": 0, "minutes_to_cutoff": 855, "adjacent": ["S1", "S2", "S3"], "weather": "clear"},
+    {"sector_id": "S1", "name": "Nordic Fjords", "status": "open", "utc_offset_hours": 1, "minutes_to_cutoff": 795, "adjacent": ["NP", "S2", "S4"], "weather": "light snow"},
+    {"sector_id": "S2", "name": "Aurora Steppe", "status": "open", "utc_offset_hours": 2, "minutes_to_cutoff": 675, "adjacent": ["NP", "S1", "S3", "S5", "S6"], "weather": "clear"},
+    {"sector_id": "S3", "name": "Saffron Coast", "status": "open", "utc_offset_hours": 5.5, "minutes_to_cutoff": 525, "adjacent": ["NP", "S2", "S7"], "weather": "windy"},
+    {"sector_id": "S4", "name": "Sakura Ridge", "status": "open", "utc_offset_hours": 9, "minutes_to_cutoff": 315, "adjacent": ["S1", "S5", "S9"], "weather": "clear"},
+    {"sector_id": "S5", "name": "Line Islands (Kiritimati)", "status": "open", "utc_offset_hours": 14, "minutes_to_cutoff": 15, "adjacent": ["S2", "S4", "S9"], "weather": "warm, first to midnight"},
+    {"sector_id": "S6", "name": "Maple Lakes", "status": "open", "utc_offset_hours": -5, "minutes_to_cutoff": 1155, "adjacent": ["S2", "S7", "S8"], "weather": "light snow"},
+    {"sector_id": "S7", "name": "Blizzard Basin", "status": "closed", "utc_offset_hours": -3, "minutes_to_cutoff": 1035, "adjacent": ["S3", "S6", "S8"], "weather": "STORM: whiteout blizzard, airspace closed"},
+    {"sector_id": "S8", "name": "Pacific Pines", "status": "open", "utc_offset_hours": -8, "minutes_to_cutoff": 1335, "adjacent": ["S6", "S7"], "weather": "rain"},
+    {"sector_id": "S9", "name": "Coral Bay", "status": "open", "utc_offset_hours": 10, "minutes_to_cutoff": 255, "adjacent": ["S4", "S5"], "weather": "clear"}
+  ]
+}

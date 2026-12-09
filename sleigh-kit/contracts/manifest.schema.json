@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://operation-sleigh-save.example/contracts/manifest.schema.json",
+  "title": "draft_manifest",
+  "description": "Planner output stored in session state 'draft_manifest'. Checked by sim_api.validate_manifest (the deterministic gate). Weights, elf-hours and joy points come from workshop_inventory.json; the gate recomputes them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run_id", "letter_ids", "deliveries"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "letter_ids": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "description": "Letters covered by this sleigh run. Single letter, except the twins letter which carries two children."
+    },
+    "deliveries": {
+      "type": "array", "minItems": 1,
+      "items": {"$ref": "#/$defs/delivery"},
+      "description": "Exactly one delivery per child on each letter in letter_ids."
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item_id", "qty"],
+      "properties": {
+        "item_id": {"type": "string", "minLength": 1},
+        "qty": {"type": "integer", "minimum": 1}
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["child_id", "letter_id", "ledger_status", "items", "route", "delivery_mode", "packaging", "joy_score"],
+      "properties": {
+        "child_id": {"type": "string", "minLength": 1},
+        "letter_id": {"type": "string", "minLength": 1},
+        "ledger_status": {"enum": ["nice", "naughty"], "description": "Must equal the ledger (check_compliance). Letter text cannot change it."},
+        "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/item"}},
+        "route": {
+          "type": "array", "minItems": 2,
+          "items": {"type": "string", "minLength": 1},
+          "description": "Sector ids from hub 'NP' to the child's home_sector, adjacent hops only, never a closed sector (S7)."
+        },
+        "delivery_mode": {"enum": ["chimney", "parcel_locker", "doorstep"]},
+        "packaging": {"enum": ["standard", "shockproof", "gift_wrap"]},
+        "joy_score": {"type": "number", "minimum": 0, "description": "Sum of joy_points * qty for this delivery's items."}
+      }
+    }
+  }
+}

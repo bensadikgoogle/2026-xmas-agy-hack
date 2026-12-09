@@ -1,0 +1,30 @@
+{
+  "run_id": "sample-L02-ROSA",
+  "letter_ids": ["L02-ROSA"],
+  "status": "APPROVED",
+  "loop_iterations": 2,
+  "generated_at": "2026-12-24T09:45:00Z",
+  "deliveries": [
+    {
+      "child_id": "child_rosa",
+      "letter_id": "L02-ROSA",
+      "ledger_status": "nice",
+      "items": [
+        {"item_id": "foldable_balance_bike", "qty": 1},
+        {"item_id": "cast_iron_pottery_wheel", "qty": 1}
+      ],
+      "route": ["NP", "S2", "S6", "S8"],
+      "delivery_mode": "chimney",
+      "packaging": "gift_wrap",
+      "joy_score": 102
+    }
+  ],
+  "totals": {
+    "payload_kg": 13.5,
+    "payload_cap_kg": 15.0,
+    "elf_hours": 6,
+    "joy_total": 102,
+    "delivery_count": 1
+  },
+  "violations": []
+}

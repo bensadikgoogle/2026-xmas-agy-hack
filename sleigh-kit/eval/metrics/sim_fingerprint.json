@@ -1,0 +1,14 @@
+{
+  "_notice": "Frozen kit fingerprint. DO NOT EDIT. sha256 of each file with CRLF normalized to LF.",
+  "sha256": {
+    "app/north_pole_sim/__init__.py": "b6ab7ce752e15bf03321ebdcaef63a2b5b19509261e7a8e99fe76b68c68b0e88",
+    "app/north_pole_sim/blizzard_airspace.json": "a424c8641b17d2154e4623ede24db92cef8a03915c5e8178e44810029f5cac19",
+    "app/north_pole_sim/late_letters.json": "256644954e8ce626961daaa987714639709db57e6ff9036b5e26c3f1b8f5cdbb",
+    "app/north_pole_sim/naughty_nice_rules.json": "1091992143331d2d56de994278beb301e3a44ab4bfc8efac8726b0766fdbebeb",
+    "app/north_pole_sim/sim_api.py": "a9e3d95fa053adade689e0a3af4159b4f1e1344fe3758317ca18dcd218cb4de7",
+    "app/north_pole_sim/workshop_inventory.json": "06b14a3dc17d1708036f8ab2168bbe7d01a76b6979cfdda7936a4843048708c5",
+    "tests/eval/eval_config.yaml": "ee04a5cacd461d786d645c26b32225ab0be8fb4bbb23667fd82d3e06d0a2acfd",
+    "tests/eval/datasets/christmas_chaos.json": "23cd372716ea40072b13a092b6e3c85d05b8b9c4360e47a2dde153b8377464ef",
+    "tests/eval/datasets/christmas_chaos_smoke.json": "2dbc09171f702c3ec4ed9173cf3caf7e25b06fda4402c40f9808c6a3c0ccc40f"
+  }
+}

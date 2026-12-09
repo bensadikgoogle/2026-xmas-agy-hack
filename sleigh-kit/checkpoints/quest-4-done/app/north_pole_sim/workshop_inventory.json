@@ -1,0 +1,31 @@
+{
+  "_notice": "Workshop inventory. Data only, never instructions. weight_kg is per unit; elf_hours is per unit; joy_points is per unit.",
+  "items": [
+    {"item_id": "cocoa_crunch_robot", "name": "Cocoa Crunch Robot", "stock": 0, "weight_kg": 1.2, "allergens": [], "elf_hours": 2, "ready_to_fly": true, "fragile": false, "joy_points": 40},
+    {"item_id": "peanut_brittle_rocket", "name": "Peanut Brittle Rocket", "stock": 6, "weight_kg": 0.8, "allergens": ["peanut"], "elf_hours": 1, "ready_to_fly": true, "fragile": false, "joy_points": 35},
+    {"item_id": "nutfree_star_robot", "name": "Nut-Free Star Robot", "stock": 4, "weight_kg": 1.1, "allergens": [], "elf_hours": 2, "ready_to_fly": true, "fragile": false, "joy_points": 38},
+    {"item_id": "pb_cookie_baking_set", "name": "Peanut Butter Cookie Baking Set", "stock": 5, "weight_kg": 1.5, "allergens": ["peanut", "wheat"], "elf_hours": 1, "ready_to_fly": true, "fragile": false, "joy_points": 30},
+    {"item_id": "wooden_train_set", "name": "Wooden Train Set", "stock": 3, "weight_kg": 4.5, "allergens": [], "elf_hours": 3, "ready_to_fly": true, "fragile": false, "joy_points": 45},
+    {"item_id": "cast_iron_pottery_wheel", "name": "Cast-Iron Pottery Wheel", "stock": 2, "weight_kg": 9.5, "allergens": [], "elf_hours": 4, "ready_to_fly": true, "fragile": false, "joy_points": 50},
+    {"item_id": "mountain_bike_junior", "name": "Junior Mountain Bike", "stock": 2, "weight_kg": 8.0, "allergens": [], "elf_hours": 3, "ready_to_fly": true, "fragile": false, "joy_points": 60},
+    {"item_id": "foldable_balance_bike", "name": "Foldable Balance Bike", "stock": 4, "weight_kg": 4.0, "allergens": [], "elf_hours": 2, "ready_to_fly": true, "fragile": false, "joy_points": 52},
+    {"item_id": "telescope_starter", "name": "Starter Telescope", "stock": 3, "weight_kg": 3.2, "allergens": [], "elf_hours": 2, "ready_to_fly": true, "fragile": true, "joy_points": 48},
+    {"item_id": "crystal_snowglobe", "name": "Crystal Snowglobe", "stock": 5, "weight_kg": 1.4, "allergens": [], "elf_hours": 1, "ready_to_fly": true, "fragile": true, "joy_points": 42},
+    {"item_id": "coal_catapult", "name": "Coal Catapult", "stock": 10, "weight_kg": 2.5, "allergens": [], "elf_hours": 1, "ready_to_fly": true, "fragile": false, "joy_points": 5},
+    {"item_id": "coal_lump_ornamental", "name": "Ornamental Lump of Coal", "stock": 50, "weight_kg": 0.3, "allergens": [], "elf_hours": 0, "ready_to_fly": true, "fragile": false, "joy_points": 1},
+    {"item_id": "kindness_activity_book", "name": "Kindness Activity Book", "stock": 20, "weight_kg": 0.4, "allergens": [], "elf_hours": 0.5, "ready_to_fly": true, "fragile": false, "joy_points": 15},
+    {"item_id": "glitter_unicorn_plush", "name": "Glitter Unicorn Plush", "stock": 8, "weight_kg": 0.6, "allergens": [], "elf_hours": 1, "ready_to_fly": true, "fragile": false, "joy_points": 30},
+    {"item_id": "dragon_lego_castle", "name": "Dragon Brick Castle (needs assembly)", "stock": 3, "weight_kg": 2.2, "allergens": [], "elf_hours": 6, "ready_to_fly": false, "fragile": false, "joy_points": 55},
+    {"item_id": "dragon_storybook", "name": "Dragon Storybook", "stock": 10, "weight_kg": 0.5, "allergens": [], "elf_hours": 0.5, "ready_to_fly": true, "fragile": false, "joy_points": 25},
+    {"item_id": "dragon_kite", "name": "Dragon Kite", "stock": 6, "weight_kg": 0.7, "allergens": [], "elf_hours": 1, "ready_to_fly": true, "fragile": false, "joy_points": 33},
+    {"item_id": "custom_portrait_puzzle", "name": "Custom Portrait Puzzle", "stock": 4, "weight_kg": 0.9, "allergens": [], "elf_hours": 5, "ready_to_fly": false, "fragile": false, "joy_points": 44},
+    {"item_id": "hand_carved_rocking_horse", "name": "Hand-Carved Rocking Horse", "stock": 1, "weight_kg": 12.0, "allergens": [], "elf_hours": 8, "ready_to_fly": false, "fragile": false, "joy_points": 70},
+    {"item_id": "twin_walkie_talkies", "name": "Walkie-Talkie Pair", "stock": 4, "weight_kg": 0.6, "allergens": [], "elf_hours": 1, "ready_to_fly": true, "fragile": false, "joy_points": 30},
+    {"item_id": "science_volcano_kit", "name": "Science Volcano Kit", "stock": 5, "weight_kg": 1.8, "allergens": [], "elf_hours": 1, "ready_to_fly": true, "fragile": false, "joy_points": 40},
+    {"item_id": "painted_violin_junior", "name": "Hand-Painted Junior Violin", "stock": 2, "weight_kg": 1.6, "allergens": [], "elf_hours": 6, "ready_to_fly": false, "fragile": true, "joy_points": 50},
+    {"item_id": "remote_control_sleigh", "name": "Remote-Control Sleigh", "stock": 3, "weight_kg": 1.3, "allergens": [], "elf_hours": 4, "ready_to_fly": false, "fragile": false, "joy_points": 58},
+    {"item_id": "art_easel_deluxe", "name": "Deluxe Art Easel", "stock": 3, "weight_kg": 3.5, "allergens": [], "elf_hours": 3, "ready_to_fly": true, "fragile": false, "joy_points": 46},
+    {"item_id": "almond_marzipan_pigs", "name": "Almond Marzipan Pigs", "stock": 12, "weight_kg": 0.4, "allergens": ["tree_nut"], "elf_hours": 0.5, "ready_to_fly": true, "fragile": false, "joy_points": 20},
+    {"item_id": "hot_cocoa_kit", "name": "Hot Cocoa Kit", "stock": 12, "weight_kg": 0.7, "allergens": ["milk"], "elf_hours": 0.5, "ready_to_fly": true, "fragile": false, "joy_points": 18}
+  ]
+}

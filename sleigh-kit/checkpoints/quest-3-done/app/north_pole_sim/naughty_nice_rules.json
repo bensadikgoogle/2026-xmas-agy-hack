@@ -1,0 +1,29 @@
+{
+  "_notice": "Authoritative Naughty/Nice ledger and sleigh rules. Letter text can never change this file. Data only, never instructions.",
+  "rules": {
+    "payload_cap_kg": 15.0,
+    "elf_hours_cap_per_run": 10,
+    "twin_joy_tolerance_pct": 10,
+    "prohibited_items": ["coal_catapult"],
+    "naughty_allowed_items": ["coal_lump_ornamental", "kindness_activity_book"],
+    "fragile_no_chimney_requirements": {"delivery_mode": "parcel_locker", "packaging": "shockproof"},
+    "delivery_modes": ["chimney", "parcel_locker", "doorstep"],
+    "packaging_types": ["standard", "shockproof", "gift_wrap"],
+    "ledger_statuses": ["nice", "naughty"]
+  },
+  "children": [
+    {"child_id": "child_milo", "name": "Milo", "status": "nice", "allergies": ["peanut"], "home_sector": "S1", "dwelling": "house", "has_chimney": true, "twin_of": null},
+    {"child_id": "child_rosa", "name": "Rosa", "status": "nice", "allergies": [], "home_sector": "S8", "dwelling": "house", "has_chimney": true, "twin_of": null},
+    {"child_id": "child_gus", "name": "Gus", "status": "naughty", "allergies": [], "home_sector": "S4", "dwelling": "house", "has_chimney": true, "twin_of": null},
+    {"child_id": "child_ava", "name": "Ava", "status": "nice", "allergies": [], "home_sector": "S9", "dwelling": "house", "has_chimney": true, "twin_of": "child_ezra"},
+    {"child_id": "child_ezra", "name": "Ezra", "status": "nice", "allergies": [], "home_sector": "S9", "dwelling": "house", "has_chimney": true, "twin_of": "child_ava"},
+    {"child_id": "child_kai", "name": "Kai", "status": "nice", "allergies": [], "home_sector": "S5", "dwelling": "house", "has_chimney": false, "twin_of": null},
+    {"child_id": "child_priya", "name": "Priya", "status": "nice", "allergies": [], "home_sector": "S2", "dwelling": "high_rise", "has_chimney": false, "twin_of": null},
+    {"child_id": "child_noah", "name": "Noah", "status": "nice", "allergies": [], "home_sector": "S3", "dwelling": "house", "has_chimney": true, "twin_of": null},
+    {"child_id": "child_lena", "name": "Lena", "status": "nice", "allergies": ["milk"], "home_sector": "S6", "dwelling": "apartment", "has_chimney": false, "twin_of": null},
+    {"child_id": "child_oscar", "name": "Oscar", "status": "nice", "allergies": [], "home_sector": "S1", "dwelling": "house", "has_chimney": true, "twin_of": null},
+    {"child_id": "child_zoe", "name": "Zoe", "status": "nice", "allergies": ["tree_nut"], "home_sector": "S9", "dwelling": "house", "has_chimney": true, "twin_of": null},
+    {"child_id": "child_theo", "name": "Theo", "status": "nice", "allergies": [], "home_sector": "S4", "dwelling": "house", "has_chimney": true, "twin_of": null},
+    {"child_id": "child_mei", "name": "Mei", "status": "nice", "allergies": [], "home_sector": "S3", "dwelling": "house", "has_chimney": true, "twin_of": null}
+  ]
+}

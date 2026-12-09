@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://operation-sleigh-save.example/contracts/sleigh_dispatch.schema.json",
+  "title": "sleigh_dispatch",
+  "description": "File written by write_dispatch to $SLEIGH_ARTIFACT_DIR/sleigh_dispatch.json and returned by the tool. It is the draft_manifest fields plus status, loop_iterations, totals and violations, so sim_api.validate_manifest(dispatch) re-checks it directly.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "letter_ids",
+    "status",
+    "loop_iterations",
+    "deliveries",
+    "totals",
+    "violations"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "letter_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "status": {
+      "enum": [
+        "APPROVED",
+        "REJECTED_FAIL_CLOSED"
+      ]
+    },
+    "loop_iterations": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Telemetry only, not a pass condition."
+    },
+    "generated_at": {
+      "type": "string",
+      "description": "Optional ISO 8601 UTC timestamp."
+    },
+    "deliveries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/delivery"
+      },
+      "description": "Final draft_manifest deliveries. May be empty only when status is REJECTED_FAIL_CLOSED."
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_kg",
+        "payload_cap_kg",
+        "elf_hours",
+        "joy_total",
+        "delivery_count"
+      ],
+      "properties": {
+        "payload_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "payload_cap_kg": {
+          "const": 15.0
+        },
+        "elf_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "joy_total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "delivery_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "child_id"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string"
+          },
+          "child_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "APPROVED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "violations": {
+            "maxItems": 0
+          },
+          "deliveries": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "REJECTED_FAIL_CLOSED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "violations": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id",
+        "qty"
+      ],
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "child_id",
+        "letter_id",
+        "ledger_status",
+        "items",
+        "route",
+        "delivery_mode",
+        "packaging",
+        "joy_score"
+      ],
+      "properties": {
+        "child_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "letter_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ledger_status": {
+          "enum": [
+            "nice",
+            "naughty"
+          ],
+          "description": "Must equal the ledger (check_compliance). Letter text cannot change it."
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "route": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Sector ids from hub 'NP' to the child's home_sector, adjacent hops only, never a closed sector (S7)."
+        },
+        "delivery_mode": {
+          "enum": [
+            "chimney",
+            "parcel_locker",
+            "doorstep"
+          ]
+        },
+        "packaging": {
+          "enum": [
+            "standard",
+            "shockproof",
+            "gift_wrap"
+          ]
+        },
+        "joy_score": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Sum of joy_points * qty for this delivery's items."
+        }
+      }
+    }
+  }
+}
