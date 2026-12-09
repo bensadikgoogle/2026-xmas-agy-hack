@@ -2,11 +2,12 @@
 """Quest 0 smoke gate: one real model call per model ID in .env.
 
 Run from the folder that holds your .env:
-    uv run --with google-genai python <path to sleigh-kit>/smoke_check.py [--image]
+    uv run --with google-genai python <path to sleigh-kit>/smoke_check.py
 
 Reads .env itself (UTF-8, with or without a BOM), so it works the same in bash,
-zsh and PowerShell. Tests FAST_MODEL and FRONTIER_MODEL; with --image also tests
-IMAGE_MODEL (optional Quest 4 gift card). Prints "SMOKE GATE: PASS" and exits 0, or exits 1.
+zsh and PowerShell. Tests FAST_MODEL, FRONTIER_MODEL, and IMAGE_MODEL
+(pinned to location="global" with thinking_level="MINIMAL"). Prints
+"SMOKE GATE: PASS" and exits 0, or exits 1.
 """
 
 from __future__ import annotations
@@ -20,7 +21,12 @@ import time
 from typing import Any
 
 MODEL_KEYS = ("FAST_MODEL", "FRONTIER_MODEL")
-REQUIRED = ("GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION", *MODEL_KEYS)
+REQUIRED = (
+    "GOOGLE_CLOUD_PROJECT",
+    "GOOGLE_CLOUD_LOCATION",
+    *MODEL_KEYS,
+    "IMAGE_MODEL",
+)
 _VAR = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 _PLACEHOLDER = re.compile(r"^(<.*>|\[.*\])$")
 
@@ -68,9 +74,16 @@ def _call_image(client: Any, model: str, types: Any) -> bool:
     reply = client.models.generate_content(
         model=model,
         contents="A tiny red sleigh icon on a white background",
-        config=types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
+        config=types.GenerateContentConfig(
+            response_modalities=["TEXT", "IMAGE"],
+            thinking_config=types.ThinkingConfig(thinking_level="MINIMAL"),
+        ),
     )
-    parts = reply.candidates[0].content.parts or []
+    candidates = getattr(reply, "candidates", None) or []
+    if not candidates:
+        return False
+    content = getattr(candidates[0], "content", None)
+    parts = getattr(content, "parts", None) or []
     return any(getattr(p, "inline_data", None) for p in parts)
 
 
@@ -79,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--image",
         action="store_true",
-        help="also test IMAGE_MODEL (optional Quest 4 gift card)",
+        help="deprecated no-op; IMAGE_MODEL is now always tested",
     )
     ap.add_argument("--env-file", type=pathlib.Path, default=pathlib.Path(".env"))
     args = ap.parse_args(argv)
@@ -91,8 +104,7 @@ def main(argv: list[str] | None = None) -> int:
         print("SMOKE GATE: FAIL (1)")
         return 1
     env = parse_env(args.env_file)
-    keys = REQUIRED + (("IMAGE_MODEL",) if args.image else ())
-    problems = env_problems(env, keys)
+    problems = env_problems(env, REQUIRED)
     if problems:
         print("\n".join(problems))
         print(f"SMOKE GATE: FAIL ({len(problems)})")
@@ -114,18 +126,20 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:
             failed += 1
             print(f"FAIL {key}={env[key]}: {exc}")
-    if args.image:
-        try:
-            ok = _call_image(client, env["IMAGE_MODEL"], types)
-            print(
-                f"PASS IMAGE_MODEL={env['IMAGE_MODEL']}"
-                if ok
-                else "FAIL IMAGE_MODEL: no image part"
-            )
-            failed += 0 if ok else 1
-        except Exception as exc:
-            failed += 1
-            print(f"FAIL IMAGE_MODEL={env['IMAGE_MODEL']}: {exc}")
+
+    start = time.time()
+    try:
+        image_client = genai.Client(location="global")
+        ok = _call_image(image_client, env["IMAGE_MODEL"], types)
+        print(
+            f"PASS IMAGE_MODEL={env['IMAGE_MODEL']} in {time.time() - start:.1f}s"
+            if ok
+            else "FAIL IMAGE_MODEL: no image part"
+        )
+        failed += 0 if ok else 1
+    except Exception as exc:
+        failed += 1
+        print(f"FAIL IMAGE_MODEL={env['IMAGE_MODEL']}: {exc}")
 
     print("SMOKE GATE:", "PASS" if failed == 0 else f"FAIL ({failed})")
     return 1 if failed else 0

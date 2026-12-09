@@ -487,17 +487,22 @@ def test_env_example_includes_mtls_defaults():
 
 
 def test_smoke_check_propagates_mtls_env_before_genai_client(tmp_path, monkeypatch):
-    seen_at_client_init: list[tuple[str | None, str | None]] = []
+    seen_at_client_init: list[tuple[str | None, str | None, dict[str, object]]] = []
 
     class Models:
         def generate_content(self, model, contents, config=None):
+            if config is not None:
+                part = SimpleNamespace(inline_data=b"png")
+                content = SimpleNamespace(parts=[part])
+                return SimpleNamespace(candidates=[SimpleNamespace(content=content)])
             return SimpleNamespace(text="ho")
 
-    def fake_client():
+    def fake_client(*args, **kwargs):
         seen_at_client_init.append(
             (
                 os.environ.get("GOOGLE_API_USE_MTLS_ENDPOINT"),
                 os.environ.get("GOOGLE_API_USE_CLIENT_CERTIFICATE"),
+                dict(kwargs),
             )
         )
         return SimpleNamespace(models=Models())
@@ -507,6 +512,7 @@ def test_smoke_check_propagates_mtls_env_before_genai_client(tmp_path, monkeypat
     gtypes = ModuleType("google.genai.types")
     genai.Client = fake_client
     gtypes.GenerateContentConfig = lambda **kw: kw
+    gtypes.ThinkingConfig = lambda **kw: kw
     genai.types = gtypes
     google.genai = genai
     monkeypatch.setitem(sys.modules, "google", google)
@@ -526,13 +532,17 @@ def test_smoke_check_propagates_mtls_env_before_genai_client(tmp_path, monkeypat
         "GOOGLE_CLOUD_LOCATION=global\n"
         "FAST_MODEL=gemini-4-hydrogen\n"
         "FRONTIER_MODEL=gemini-4-carbon\n"
+        "IMAGE_MODEL=gemini-nano-banana-3\n"
         "GOOGLE_API_USE_MTLS_ENDPOINT=never\n"
         "GOOGLE_API_USE_CLIENT_CERTIFICATE=false\n",
         encoding="utf-8",
     )
 
     assert smoke.main(["--env-file", str(env_file)]) == 0
-    assert seen_at_client_init == [("never", "false")]
+    assert seen_at_client_init == [
+        ("never", "false", {}),
+        ("never", "false", {"location": "global"}),
+    ]
 
     # When CBA orgs omit mTLS keys from .env, smoke_check.py preserves existing env values.
     seen_at_client_init.clear()
@@ -544,8 +554,12 @@ def test_smoke_check_propagates_mtls_env_before_genai_client(tmp_path, monkeypat
         "GOOGLE_CLOUD_PROJECT=cba-proj\n"
         "GOOGLE_CLOUD_LOCATION=global\n"
         "FAST_MODEL=gemini-4-hydrogen\n"
-        "FRONTIER_MODEL=gemini-4-carbon\n",
+        "FRONTIER_MODEL=gemini-4-carbon\n"
+        "IMAGE_MODEL=gemini-nano-banana-3\n",
         encoding="utf-8",
     )
     assert smoke.main(["--env-file", str(cba_env)]) == 0
-    assert seen_at_client_init == [("auto", "true")]
+    assert seen_at_client_init == [
+        ("auto", "true", {}),
+        ("auto", "true", {"location": "global"}),
+    ]

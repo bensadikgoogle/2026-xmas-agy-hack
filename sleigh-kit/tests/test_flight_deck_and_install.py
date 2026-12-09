@@ -420,32 +420,53 @@ def test_smoke_fails_on_placeholders_before_any_api_call(tmp_path, capsys):
     assert "SMOKE GATE: FAIL" in out2
 
 
-def _fake_genai(monkeypatch, fail_model=None):
+def _fake_genai(monkeypatch, fail_model=None, empty_image_candidates=False):
     from types import ModuleType, SimpleNamespace
 
+    recorder = {"client_kwargs": [], "generate_calls": []}
+
     class Models:
+        def __init__(self, client_kwargs):
+            self._client_kwargs = client_kwargs
+
         def generate_content(self, model, contents, config=None):
+            recorder["generate_calls"].append(
+                {
+                    "client_kwargs": dict(self._client_kwargs),
+                    "model": model,
+                    "contents": contents,
+                    "config": config,
+                }
+            )
             if model == fail_model:
                 raise RuntimeError("404 model not found")
             if config is not None:
+                if empty_image_candidates:
+                    return SimpleNamespace(candidates=[])
                 part = SimpleNamespace(inline_data=b"png")
                 content = SimpleNamespace(parts=[part])
                 return SimpleNamespace(candidates=[SimpleNamespace(content=content)])
             return SimpleNamespace(text="ho")
+
+    def _make_client(*args, **kwargs):
+        recorder["client_kwargs"].append(dict(kwargs))
+        return SimpleNamespace(models=Models(kwargs))
 
     google, genai, gtypes = (
         ModuleType("google"),
         ModuleType("google.genai"),
         ModuleType("google.genai.types"),
     )
-    genai.Client = lambda: SimpleNamespace(models=Models())
+    genai.Client = _make_client
     gtypes.GenerateContentConfig = lambda **kw: kw
+    gtypes.ThinkingConfig = lambda **kw: kw
     genai.types = gtypes
     google.genai = genai
     monkeypatch.setitem(sys.modules, "google", google)
     monkeypatch.setitem(sys.modules, "google.genai", genai)
     monkeypatch.setitem(sys.modules, "google.genai.types", gtypes)
     monkeypatch.setattr(os, "environ", dict(os.environ))
+    return recorder
 
 
 GOOD_ENV = (
@@ -465,6 +486,77 @@ def test_smoke_pass_and_fail_paths(tmp_path, monkeypatch, capsys):
     _fake_genai(monkeypatch, fail_model="frontier-x")
     assert smoke.main(["--env-file", str(env)]) == 1
     assert "FAIL FRONTIER_MODEL=frontier-x" in capsys.readouterr().out
+
+
+def test_smoke_mandatory_image_uses_global_location_and_minimal_thinking(
+    tmp_path, monkeypatch, capsys
+):
+    regional_env = _write_env(
+        tmp_path / ".env",
+        "GOOGLE_GENAI_USE_ENTERPRISE=TRUE\n"
+        "GOOGLE_CLOUD_PROJECT=p\n"
+        "GOOGLE_CLOUD_LOCATION=us-central1\n"
+        "FAST_MODEL=fast-y\n"
+        "FRONTIER_MODEL=frontier-x\n"
+        "IMAGE_MODEL=gemini-nano-banana-3\n",
+    )
+    rec = _fake_genai(monkeypatch)
+    assert smoke.main(["--env-file", str(regional_env)]) == 0
+    out = capsys.readouterr().out
+    assert "PASS FAST_MODEL=fast-y" in out
+    assert "PASS FRONTIER_MODEL=frontier-x" in out
+    assert re.search(r"PASS IMAGE_MODEL=gemini-nano-banana-3 in \d+\.\ds", out)
+    assert out.rstrip().endswith("SMOKE GATE: PASS")
+    assert rec["client_kwargs"] == [{}, {"location": "global"}]
+    img_calls = [c for c in rec["generate_calls"] if c["model"] == "gemini-nano-banana-3"]
+    assert len(img_calls) == 1
+    assert img_calls[0]["client_kwargs"] == {"location": "global"}
+    assert img_calls[0]["config"] == {
+        "response_modalities": ["TEXT", "IMAGE"],
+        "thinking_config": {"thinking_level": "MINIMAL"},
+    }
+
+
+def test_smoke_image_empty_candidates_fails_without_index_error(
+    tmp_path, monkeypatch, capsys
+):
+    env = _write_env(tmp_path / ".env", GOOD_ENV)
+    _fake_genai(monkeypatch, empty_image_candidates=True)
+    assert smoke.main(["--env-file", str(env)]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL IMAGE_MODEL: no image part" in out
+    assert "SMOKE GATE: FAIL (1)" in out
+
+
+def test_smoke_missing_or_placeholder_image_model_fails_without_flag(
+    tmp_path, capsys
+):
+    missing_env = _write_env(
+        tmp_path / "missing_img.env",
+        "GOOGLE_GENAI_USE_ENTERPRISE=TRUE\n"
+        "GOOGLE_CLOUD_PROJECT=p\n"
+        "GOOGLE_CLOUD_LOCATION=global\n"
+        "FAST_MODEL=fast-y\n"
+        "FRONTIER_MODEL=frontier-x\n",
+    )
+    assert smoke.main(["--env-file", str(missing_env)]) == 1
+    out1 = capsys.readouterr().out
+    assert "FAIL IMAGE_MODEL: missing or empty in .env" in out1
+    assert "SMOKE GATE: FAIL" in out1
+
+    placeholder_env = _write_env(
+        tmp_path / "placeholder_img.env",
+        "GOOGLE_GENAI_USE_ENTERPRISE=TRUE\n"
+        "GOOGLE_CLOUD_PROJECT=p\n"
+        "GOOGLE_CLOUD_LOCATION=global\n"
+        "FAST_MODEL=fast-y\n"
+        "FRONTIER_MODEL=frontier-x\n"
+        "IMAGE_MODEL=<image>\n",
+    )
+    assert smoke.main(["--env-file", str(placeholder_env)]) == 1
+    out2 = capsys.readouterr().out
+    assert "FAIL IMAGE_MODEL: still a placeholder (<image>)" in out2
+    assert "SMOKE GATE: FAIL" in out2
 
 
 def test_install_never_copies_tool_caches(tmp_path, monkeypatch):

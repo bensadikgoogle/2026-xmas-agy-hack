@@ -30,11 +30,10 @@ Both setup modes (and `env.example`) include `GOOGLE_API_USE_MTLS_ENDPOINT=never
 To re-run the smoke gate standalone from `sleigh-hack/` after editing `.env`:
 
 ```bash
-uv run --with google-genai python sleigh-kit/smoke_check.py          # add --image for optional Quest 4 gift card
+uv run --with google-genai python sleigh-kit/smoke_check.py
 ```
 
-It reads `.env` itself (UTF-8, BOM-safe), makes one call per model, and ends
-with `SMOKE GATE: PASS` (exit 0) or `FAIL` (exit 1).
+It reads `.env` itself (UTF-8, BOM-safe), makes one real call per model (`FAST_MODEL`, `FRONTIER_MODEL`, and `IMAGE_MODEL` = Nano Banana 3 pinned to `global` with `MINIMAL` thinking), and ends with `SMOKE GATE: PASS` (exit 0) or `FAIL` (exit 1).
 
 ## Quest 1: install
 
