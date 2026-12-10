@@ -112,6 +112,9 @@ if (-not $SkipAuth) {
 }
 
 Invoke-Checked -Command "gcloud" -Arguments @("config", "set", "project", $Project)
+if ($SkipAuth) {
+    Invoke-Checked -Command "gcloud" -Arguments @("auth", "application-default", "set-quota-project", $Project)
+}
 Invoke-Checked -Command "gcloud" -Arguments @(
     "services", "enable",
     "aiplatform.googleapis.com",
@@ -155,11 +158,10 @@ if (-not $SkipIam) {
 
 if (-not $SkipAuth) {
     Invoke-Checked -Command "gcloud" -Arguments @("auth", "application-default", "login")
+    Invoke-Checked -Command "gcloud" -Arguments @("auth", "application-default", "set-quota-project", $Project)
 } else {
     Write-Host "Skipping 'gcloud auth application-default login' (-SkipAuth)."
 }
-
-Invoke-Checked -Command "gcloud" -Arguments @("auth", "application-default", "set-quota-project", $Project)
 
 Write-Host "[2/5] Installing uv & google-agents-cli..."
 $localBin = Join-Path (Join-Path $HOME ".local") "bin"
@@ -250,7 +252,11 @@ try {
 }
 Write-Host "Wrote $resolvedEnvFile."
 
-Write-Host "[4/5] Running Quest 0 smoke gate..."
+if ($Mode -eq "sleigh-save") {
+    Write-Host "[4/5] Running Quest 0 smoke gate..."
+} else {
+    Write-Host "[4/5] Skipping Quest 0 smoke gate (-Mode $Mode)..."
+}
 $smokeScript = Join-Path $PSScriptRoot "smoke_check.py"
 if ($Mode -eq "sleigh-save" -and -not $SkipSmoke -and (Test-Path -LiteralPath $smokeScript -PathType Leaf)) {
     $env:GOOGLE_API_USE_MTLS_ENDPOINT = "never"

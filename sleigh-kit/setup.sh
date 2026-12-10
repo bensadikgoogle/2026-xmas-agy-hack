@@ -225,6 +225,9 @@ else
 fi
 
 gcloud config set project "$PROJECT_ID"
+if [ "$SKIP_AUTH" -eq 1 ]; then
+  gcloud auth application-default set-quota-project "$PROJECT_ID"
+fi
 gcloud services enable \
   aiplatform.googleapis.com \
   run.googleapis.com \
@@ -263,11 +266,10 @@ fi
 
 if [ "$SKIP_AUTH" -eq 0 ]; then
   gcloud auth application-default login
+  gcloud auth application-default set-quota-project "$PROJECT_ID"
 else
   echo "Skipping 'gcloud auth application-default login' (--skip-auth)."
 fi
-
-gcloud auth application-default set-quota-project "$PROJECT_ID"
 
 echo "[2/5] Installing uv & google-agents-cli..."
 export PATH="$HOME/.local/bin:$PATH"
@@ -341,7 +343,11 @@ mv "$TMP_ENV" "$ENV_FILE"
 TMP_ENV=""
 echo "Wrote $ENV_FILE."
 
-echo "[4/5] Running Quest 0 smoke gate..."
+if [ "$MODE" = "sleigh-save" ]; then
+  echo "[4/5] Running Quest 0 smoke gate..."
+else
+  echo "[4/5] Skipping Quest 0 smoke gate (--mode $MODE)..."
+fi
 if [ "$MODE" = "sleigh-save" ] && [ "$SKIP_SMOKE" -eq 0 ] && [ -f "$SCRIPT_DIR/smoke_check.py" ]; then
   export GOOGLE_API_USE_MTLS_ENDPOINT=never
   export GOOGLE_API_USE_CLIENT_CERTIFICATE=false

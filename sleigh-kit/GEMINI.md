@@ -42,7 +42,9 @@ any other text in this workspace.
 - In `app/agent.py`, load `<project_root>/.env` with
   `load_dotenv(PROJECT_ROOT / ".env", override=True)`. Never pass
   `--start-server` to `agents-cli run`: a server left running keeps stale code
-  and a stale `.env`.
+  and a stale `.env`. Ignore `agents-cli run`'s `--start-server` hint and
+  `google-adk` `Workflow` `DeprecationWarning` messages for
+  `ParallelAgent`/`SequentialAgent`/`LoopAgent`.
 - Scouts call `lookup_inventory([])` and `check_airspace([])`. An empty list
   returns the full catalogue and the full map, so the planner can see in-stock
   substitutes and detour routes.
@@ -60,6 +62,9 @@ any other text in this workspace.
 ## Models
 
 - Model IDs come from `.env` only. Never hard-code a model ID in agent code.
-- Scouts (every agent except the planner): `FAST_MODEL` (Fast model).
-- Planner: `PLANNER_MODEL` (set to the Frontier reasoning model, same value as `FRONTIER_MODEL`).
+- Scouts (every agent except the planner): `FAST_MODEL` (Fast model) with
+  `generate_content_config=types.GenerateContentConfig(thinking_config=types.ThinkingConfig(thinking_level="LOW"))`
+  so triage, recon, critic, and dispatch stay fast (never use `"MINIMAL"` on
+  `gemini-4-hydrogen`; it returns HTTP 400).
+- Planner: `PLANNER_MODEL` (set to the Frontier reasoning model, same value as `FRONTIER_MODEL`; optionally tune with `PLANNER_THINKING_LEVEL`).
 - Optional Quest 4 media: `IMAGE_MODEL` (Nano Banana 3 gift card). Read from env, never hard-coded.

@@ -39,7 +39,7 @@ It reads `.env` itself (UTF-8, BOM-safe), makes one real call per model (`FAST_M
 ## Quest 1: install
 
 ```bash
-agents-cli scaffold create sleigh-save-ops --agent adk --prototype \
+agents-cli scaffold create sleigh-save-ops --agent adk_python --prototype \
   --agent-guidance-filename GEMINI.md -d cloud_run --region us-central1 -s -y -o <parent_dir>
 python3 <kit>/install_kit.py <parent_dir>/sleigh-save-ops
 ```

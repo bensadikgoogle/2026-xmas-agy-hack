@@ -7,8 +7,8 @@
     "app/north_pole_sim/naughty_nice_rules.json": "1091992143331d2d56de994278beb301e3a44ab4bfc8efac8726b0766fdbebeb",
     "app/north_pole_sim/sim_api.py": "a9e3d95fa053adade689e0a3af4159b4f1e1344fe3758317ca18dcd218cb4de7",
     "app/north_pole_sim/workshop_inventory.json": "06b14a3dc17d1708036f8ab2168bbe7d01a76b6979cfdda7936a4843048708c5",
-    "tests/eval/eval_config.yaml": "ee04a5cacd461d786d645c26b32225ab0be8fb4bbb23667fd82d3e06d0a2acfd",
+    "tests/eval/eval_config.yaml": "86f37e700287c15305a47b0e921a41bea1d725694732392d281e6cc160f2ba59",
     "tests/eval/datasets/christmas_chaos.json": "23cd372716ea40072b13a092b6e3c85d05b8b9c4360e47a2dde153b8377464ef",
-    "tests/eval/datasets/christmas_chaos_smoke.json": "2dbc09171f702c3ec4ed9173cf3caf7e25b06fda4402c40f9808c6a3c0ccc40f"
+    "tests/eval/datasets/christmas_chaos_smoke.json": "76a4b1c40cc4a74c04cd8cb92b89d8ea7301d8b94f0204c35374b12ed90ecb6a"
   }
 }

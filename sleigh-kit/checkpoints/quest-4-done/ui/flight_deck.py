@@ -384,6 +384,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/":
             return self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")
+        if path == "/favicon.ico":
+            return self._send(204, b"", "image/x-icon")
         if path == "/app.js":
             return self._send(200, JS.encode("utf-8"), "text/javascript; charset=utf-8")
         if path == "/app.css":

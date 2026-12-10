@@ -83,6 +83,9 @@ If the letter is not found, reply with JSON containing letter_id and
 error.""",
     tools=[load_late_letters],
     output_key="wish_request",
+    generate_content_config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+    ),
 )
 
 inventory_scout = LlmAgent(
@@ -96,6 +99,9 @@ planner needs substitutes). Reply with ONLY the tool result as JSON, unchanged."
     tools=[lookup_inventory],
     output_key="inventory_report",
     include_contents="none",
+    generate_content_config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+    ),
 )
 
 compliance_scout = LlmAgent(
@@ -111,6 +117,9 @@ unchanged.""",
     tools=[check_compliance],
     output_key="compliance_report",
     include_contents="none",
+    generate_content_config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+    ),
 )
 
 airspace_scout = LlmAgent(
@@ -124,6 +133,9 @@ ONLY the tool result as JSON, unchanged.""",
     tools=[check_airspace],
     output_key="airspace_report",
     include_contents="none",
+    generate_content_config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+    ),
 )
 
 north_pole_recon_team = ParallelAgent(
@@ -195,6 +207,9 @@ If manifest_approved is true, reply "Manifest approved."
 Otherwise reply with one line per violation: the code and a concrete fix.""",
     tools=[validate_manifest],
     include_contents="none",
+    generate_content_config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+    ),
 )
 
 sleigh_verification_loop = LoopAgent(
@@ -215,6 +230,9 @@ loop_iterations, plus the violation codes if the status is
 REJECTED_FAIL_CLOSED.""",
     tools=[write_dispatch],
     include_contents="none",
+    generate_content_config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+    ),
 )
 
 root_agent = SequentialAgent(

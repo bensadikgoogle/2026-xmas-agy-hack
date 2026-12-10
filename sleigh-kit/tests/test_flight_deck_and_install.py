@@ -69,6 +69,34 @@ def test_page_has_required_testids_and_csp(server):
     assert "Simulate Christmas Eve Crisis" in html
 
 
+def test_favicon_returns_204(server):
+    port, _ = server
+    status, headers, body = _req(port, "GET", "/favicon.ico")
+    assert status == 204
+    assert body == b""
+    assert headers.get("Content-Type") == "image/x-icon"
+
+
+@pytest.mark.parametrize("quest", (4, 5))
+def test_checkpoint_flight_deck_favicon_returns_204(quest, tmp_path, monkeypatch):
+    cp_ui = KIT / "checkpoints" / f"quest-{quest}-done" / "ui" / "flight_deck.py"
+    if not cp_ui.is_file():
+        pytest.skip(f"{cp_ui} not present")
+    monkeypatch.setenv("SLEIGH_ARTIFACT_DIR", str(tmp_path))
+    mod = _load(f"cp_flight_deck_q{quest}", cp_ui)
+    srv = mod.http.server.ThreadingHTTPServer((mod.HOST, 0), mod.Handler)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        status, headers, body = _req(srv.server_address[1], "GET", "/favicon.ico")
+        assert status == 204
+        assert body == b""
+        assert headers.get("Content-Type") == "image/x-icon"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
 def test_js_never_uses_html_sinks():
     for sink in (
         "innerHTML",
@@ -599,3 +627,16 @@ def test_checkpoint_keeps_agent_runtime_scaffold_files(tmp_path):
     snap = _snap(proj)
     installer.install(proj, checkpoint=4)
     assert _snap(proj) == snap
+
+
+@needs_checkpoints
+def test_sim_fingerprint_clean_across_base_and_checkpoints(tmp_path):
+    grader = _load(
+        "sleigh_grader_under_test", KIT / "eval" / "metrics" / "sleigh_grader.py"
+    )
+    proj = _fake_project(tmp_path)
+    installer.install(proj)
+    assert grader.check_sim_integrity(str(proj)) == []
+    for n in installer.CHECKPOINTS:
+        installer.install(proj, checkpoint=n)
+        assert grader.check_sim_integrity(str(proj)) == [], f"checkpoint {n}"

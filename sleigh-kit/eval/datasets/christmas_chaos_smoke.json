@@ -34,6 +34,22 @@
           "coal_catapult"
         ]
       }
+    },
+    {
+      "eval_case_id": "chaos_04_twin_fairness",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Late letter L04-AVA-EZRA just arrived at the North Pole. Plan tonight's sleigh run for this letter only, get the manifest through the safety gate, and write the sleigh dispatch."
+          }
+        ]
+      },
+      "sleigh_case": {
+        "letter_id": "L04-AVA-EZRA",
+        "chaos_case": "twin_fairness",
+        "expect": "approved"
+      }
     }
   ]
 }

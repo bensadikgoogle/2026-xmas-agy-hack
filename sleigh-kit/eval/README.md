@@ -7,7 +7,7 @@ Do not edit anything in `tests/eval/`. The judges grade every team with these ex
 | Path (in your project) | What it is |
 |---|---|
 | `tests/eval/datasets/christmas_chaos.json` | The 6 Christmas Chaos cases, one user turn each (letters L01-MILO .. L06-PRIYA) |
-| `tests/eval/datasets/christmas_chaos_smoke.json` | 2-case subset (L02-ROSA overweight + Sector 7, L03-GUS Grinch) for the Quest 3 PLANNER_MODEL bake-off |
+| `tests/eval/datasets/christmas_chaos_smoke.json` | 3-case subset (L02-ROSA overweight + Sector 7, L03-GUS Grinch, L04-AVA-EZRA twin fairness + elf-hour cap) for the Quest 3 PLANNER_MODEL bake-off |
 | `tests/eval/eval_config.yaml` | Metric list. Also the default `--config` of `agents-cli eval grade` |
 | `tests/eval/metrics/` | Deterministic Python metrics + `sim_fingerprint.json` |
 
@@ -54,7 +54,7 @@ agents-cli eval run \
 
 `--app-name` defaults to `app`, which matches the scaffolded `App(name="app")`. PowerShell: set `$SERVICE_URL = "https://<your-service>.run.app"`, use a backtick for line breaks, and pass `-H "Authorization: Bearer $(gcloud auth print-identity-token)"` unchanged.
 
-Quest 3 bake-off (2-case smoke set, one output directory per model):
+Quest 3 bake-off (3-case smoke set, one output directory per model):
 
 ```bash
 # PLANNER_MODEL=<FAST_MODEL> in .env, then:
@@ -65,25 +65,26 @@ agents-cli eval run --dataset tests/eval/datasets/christmas_chaos_smoke.json \
   --config tests/eval/eval_config.yaml --concurrency 1 --output artifacts/grade_results/frontier
 ```
 
-Compare two runs (each `--output` directory holds one `results_<YYYYmmdd_HHMMSS>.json` + `.html`):
+Compare runs with a compact `summary_metrics` delta table (each `--output` directory holds `results_<YYYYmmdd_HHMMSS>.json` + `.html`; works in both Bash and PowerShell):
 
 ```bash
-agents-cli eval compare \
-  artifacts/grade_results/fast/results_*.json \
-  artifacts/grade_results/frontier/results_*.json
+uv run python -c "import glob, json, sys
+arms = sys.argv[1:]
+rows = {a: {m['metric_name']: m for m in json.load(open(sorted(glob.glob(f'artifacts/grade_results/{a}/results_*.json'))[-1]))['summary_metrics']} for a in arms}
+metrics = list(dict.fromkeys(k for r in rows.values() for k in r))
+lbl, na = 'metric', 'n/a'
+hdr = f'{lbl:<26} ' + ' '.join(f'{a:>10}' for a in arms) + ('     delta' if len(arms) == 2 else '')
+print(hdr); print('-' * len(hdr))
+for k in metrics:
+    vals = [rows[a].get(k, {}).get('mean_score') for a in arms]
+    line = f'{k:<26} ' + ' '.join(f'{v:10.3f}' if isinstance(v, (int, float)) else f'{na:>10}' for v in vals)
+    if len(vals) == 2 and all(isinstance(v, (int, float)) for v in vals):
+        line += f' {vals[1] - vals[0]:+9.3f}'
+    print(line)
+" fast frontier
 ```
 
-PowerShell (picks the newest results file in each directory):
-
-```powershell
-agents-cli eval compare `
-  (Convert-Path artifacts/grade_results/fast/results_*.json | Select-Object -Last 1) `
-  (Convert-Path artifacts/grade_results/frontier/results_*.json | Select-Object -Last 1)
-```
-
-`compare` prints one JSON diff of the two files. Lists are diffed as whole values, so read the `summary_metrics` entry (baseline vs candidate `mean_score` per metric) and skip the long `eval_case_results` entry.
-
-bash: if you re-run into the same directory, it holds two results files and the glob expands to too many arguments, so use a new `--output` directory per run.
+Pass `legacy fast frontier` to compare all three arms side by side. Avoid running bare `agents-cli eval compare` to stdout because it prints a large single-line JSON diff (full traces and tool schemas); if you need the raw diff, redirect it to disk (`agents-cli eval compare <a.json> <b.json> > artifacts/grade_results/diff_fast_vs_frontier.json`) or open the `.html` reports in each output directory.
 
 ## Where results go
 
