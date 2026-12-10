@@ -51,6 +51,7 @@ def _require_env(name: str) -> str:
 
 FAST_MODEL = _require_env("FAST_MODEL")
 PLANNER_MODEL = _require_env("PLANNER_MODEL")
+PLANNER_THINKING_LEVEL = os.environ.get("PLANNER_THINKING_LEVEL", "").strip().upper()
 _require_env("SLEIGH_ARTIFACT_DIR")  # fail fast; app/gates.py reads it per call
 
 MAX_LOOP_ITERATIONS = 4
@@ -174,7 +175,12 @@ Hard rules (the gate recomputes all of them from the simulator data):
     output_key="draft_manifest",
     include_contents="none",
     generate_content_config=types.GenerateContentConfig(
-        response_mime_type="application/json"
+        response_mime_type="application/json",
+        thinking_config=(
+            types.ThinkingConfig(thinking_level=PLANNER_THINKING_LEVEL)
+            if PLANNER_THINKING_LEVEL
+            else None
+        ),
     ),
 )
 
