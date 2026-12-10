@@ -111,10 +111,10 @@ if (-not $SkipAuth) {
     Write-Host "Skipping 'gcloud auth login' (-SkipAuth)."
 }
 
-Invoke-Checked -Command "gcloud" -Arguments @("config", "set", "project", $Project)
 if ($SkipAuth) {
     Invoke-Checked -Command "gcloud" -Arguments @("auth", "application-default", "set-quota-project", $Project)
 }
+Invoke-Checked -Command "gcloud" -Arguments @("config", "set", "project", $Project)
 Invoke-Checked -Command "gcloud" -Arguments @(
     "services", "enable",
     "aiplatform.googleapis.com",
@@ -255,7 +255,7 @@ Write-Host "Wrote $resolvedEnvFile."
 if ($Mode -eq "sleigh-save") {
     Write-Host "[4/5] Running Quest 0 smoke gate..."
 } else {
-    Write-Host "[4/5] Skipping Quest 0 smoke gate (-Mode $Mode)..."
+    Write-Host "[4/5] Skipping Sleigh-Save smoke gate (-Mode $Mode; run Block 0B model ping next)..."
 }
 $smokeScript = Join-Path $PSScriptRoot "smoke_check.py"
 if ($Mode -eq "sleigh-save" -and -not $SkipSmoke -and (Test-Path -LiteralPath $smokeScript -PathType Leaf)) {

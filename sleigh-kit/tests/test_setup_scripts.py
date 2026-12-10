@@ -317,7 +317,7 @@ def test_setup_sh_sleigh_forge_mode_keys_and_no_smoke(tmp_path):
         tmp_path,
     )
     assert res.returncode == 0, res.stderr
-    assert "[4/5] Skipping Quest 0 smoke gate (--mode sleigh-forge)..." in res.stdout
+    assert "[4/5] Skipping Sleigh-Save smoke gate (--mode sleigh-forge; run Block 0B model ping next)..." in res.stdout
     assert "[4/5] Running Quest 0 smoke gate..." not in res.stdout
 
     commands = log_file.read_text(encoding="utf-8").splitlines()
@@ -364,8 +364,8 @@ def test_setup_sh_skip_auth_and_skip_smoke_and_update_shell_warning(tmp_path):
     assert "gcloud auth application-default login" not in commands
     assert not any("smoke_check.py" in c for c in commands)
     assert commands == [
-        "gcloud config set project rerun-proj",
         "gcloud auth application-default set-quota-project rerun-proj",
+        "gcloud config set project rerun-proj",
         "gcloud services enable aiplatform.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com compute.googleapis.com --project rerun-proj",
         "gcloud projects describe rerun-proj --format=value(projectNumber)",
         "gcloud projects add-iam-policy-binding rerun-proj --member=serviceAccount:123456789012-compute@developer.gserviceaccount.com --role=roles/cloudbuild.builds.builder --condition=None --quiet",
@@ -493,7 +493,7 @@ def test_setup_ps1_parameter_parity_syntax_and_keys():
         "[2/5]",
         "[3/5]",
         "[4/5] Running Quest 0 smoke gate...",
-        "[4/5] Skipping Quest 0 smoke gate (-Mode $Mode)...",
+        "[4/5] Skipping Sleigh-Save smoke gate (-Mode $Mode; run Block 0B model ping next)...",
         "[5/5]",
         '$HOME\\.local\\bin',
         "compute.googleapis.com",
@@ -520,6 +520,17 @@ def test_setup_ps1_parameter_parity_syntax_and_keys():
     assert text.count('"GOOGLE_API_USE_CLIENT_CERTIFICATE=false"') == 2
     assert '$env:GOOGLE_API_USE_MTLS_ENDPOINT = "never"' in text
     assert '$env:GOOGLE_API_USE_CLIENT_CERTIFICATE = "false"' in text
+
+    # Verify -SkipAuth sets ADC quota project before gcloud config set project.
+    skip_auth_quota_idx = text.index(
+        'if ($SkipAuth) {\n'
+        '    Invoke-Checked -Command "gcloud" -Arguments @("auth", "application-default", "set-quota-project", $Project)\n'
+        '}'
+    )
+    set_project_idx = text.index(
+        'Invoke-Checked -Command "gcloud" -Arguments @("config", "set", "project", $Project)'
+    )
+    assert skip_auth_quota_idx < set_project_idx
 
     # Basic delimiter balance sanity check.
     assert text.count("{") == text.count("}")

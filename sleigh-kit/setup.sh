@@ -224,10 +224,10 @@ else
   echo "Skipping 'gcloud auth login' (--skip-auth)."
 fi
 
-gcloud config set project "$PROJECT_ID"
 if [ "$SKIP_AUTH" -eq 1 ]; then
   gcloud auth application-default set-quota-project "$PROJECT_ID"
 fi
+gcloud config set project "$PROJECT_ID"
 gcloud services enable \
   aiplatform.googleapis.com \
   run.googleapis.com \
@@ -346,7 +346,7 @@ echo "Wrote $ENV_FILE."
 if [ "$MODE" = "sleigh-save" ]; then
   echo "[4/5] Running Quest 0 smoke gate..."
 else
-  echo "[4/5] Skipping Quest 0 smoke gate (--mode $MODE)..."
+  echo "[4/5] Skipping Sleigh-Save smoke gate (--mode $MODE; run Block 0B model ping next)..."
 fi
 if [ "$MODE" = "sleigh-save" ] && [ "$SKIP_SMOKE" -eq 0 ] && [ -f "$SCRIPT_DIR/smoke_check.py" ]; then
   export GOOGLE_API_USE_MTLS_ENDPOINT=never

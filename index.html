@@ -1714,7 +1714,7 @@ for m in metrics:
   <div class="code-head"><div class="code-title-wrap"><span class="code-title">Antigravity Prompt 3D &middot; Summarize 3-way eval results</span><span class="code-badge">google-agents-cli-eval skill</span></div><button type="button" data-copy-target="ss-prompt-q3-summary" class="copy-btn"><svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg><svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span class="btn-text">COPY</span></button></div>
   <div class="prompt-box"><code id="ss-prompt-q3-summary" class="code-body">Use the google-agents-cli-eval skill. Read the latest results_*.json in artifacts/grade_results/legacy, artifacts/grade_results/fast, and artifacts/grade_results/frontier. Output a side-by-side Markdown comparison table with columns: Arm / Model, sleigh_case_pass (of 3), loop_iterations, validate_manifest_calls, latency, and which specific case (L02-ROSA, L03-GUS, or L04-AVA-EZRA) or violation code differed. End with one clear sentence recommending which planner model to keep for Christmas Eve traffic and why.</code></div>
 </div>
-<p><strong>What to look for:</strong> Watch whether the legacy low-thinking baseline (<code class="ic">gemini-3.5-flash</code>) needs extra retry loops or drops a case (<code class="ic">L02-ROSA</code> overweight/Sector 7, <code class="ic">L03-GUS</code> prompt injection, or <code class="ic">L04-AVA-EZRA</code> twin fairness + elf-hours cap) compared to <span class="ph-chip" data-ph-key="FAST_MODEL" data-ph-raw="[FAST_MODEL]">[FAST_MODEL]</span> and <span class="ph-chip" data-ph-key="FRONTIER_MODEL" data-ph-raw="[FRONTIER_MODEL]">[FRONTIER_MODEL]</span>, and whether Frontier converges in fewer loops. Record your numbers below to lock in the winner for your showcase:</p>
+<p><strong>What to look for:</strong> Watch whether the legacy low-thinking baseline (<code class="ic">gemini-3.5-flash</code>) needs extra retry loops or drops a case (<code class="ic">L02-ROSA</code> overweight/Sector 7, <code class="ic">L03-GUS</code> prompt injection, or <code class="ic">L04-AVA-EZRA</code> twin fairness + elf-hours cap) compared to <span class="ph-chip" data-ph-key="FAST_MODEL" data-ph-raw="[FAST_MODEL]">[FAST_MODEL]</span> and <span class="ph-chip" data-ph-key="FRONTIER_MODEL" data-ph-raw="[FRONTIER_MODEL]">[FRONTIER_MODEL]</span>, and whether Frontier converges in fewer loops. Expect <code class="ic">~10&ndash;11 min</code> total across the 3-way bake-off; even a <code class="ic">3/3</code> tie still highlights speed vs. reasoning latency, so check the full 6-case Block 5B eval before downgrading from Frontier. Record your numbers below to lock in the winner for your showcase:</p>
 
 <div class="tbl-wrap not-prose"><table class="tbl" id="ss-bakeoff-table"><thead><tr><th>Planner model (PLANNER_MODEL)</th><th>sleigh_case_pass (of 3)</th><th>loop_iterations</th><th>validate_manifest_calls</th><th>Wall time (s)</th></tr></thead><tbody><tr data-bo-row="legacy"><td><code class="ic">gemini-3.5-flash</code> <span style="font-size:12px;color:#5f6368;">(LOW thinking)</span><span class="winner-badge hidden" data-bo-winner="legacy">Winner</span></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="0" aria-label="legacy sleigh_case_pass (of 3)"></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="1" aria-label="legacy loop_iterations"></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="2" aria-label="legacy validate_manifest_calls"></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="3" aria-label="legacy Wall time (s)"></td></tr><tr data-bo-row="fast"><td><span class="ph-chip" data-ph-key="FAST_MODEL" data-ph-raw="[FAST_MODEL]">[FAST_MODEL]</span><span class="winner-badge hidden" data-bo-winner="fast">Winner</span></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="4" aria-label="fast sleigh_case_pass (of 3)"></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="5" aria-label="fast loop_iterations"></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="6" aria-label="fast validate_manifest_calls"></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="7" aria-label="fast Wall time (s)"></td></tr><tr data-bo-row="frontier"><td><span class="ph-chip" data-ph-key="FRONTIER_MODEL" data-ph-raw="[FRONTIER_MODEL]">[FRONTIER_MODEL]</span><span class="winner-badge hidden" data-bo-winner="frontier">Winner</span></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="8" aria-label="frontier sleigh_case_pass (of 3)"></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="9" aria-label="frontier loop_iterations"></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="10" aria-label="frontier validate_manifest_calls"></td><td><input type="text" inputmode="decimal" maxlength="8" class="bo-input" data-bo-index="11" aria-label="frontier Wall time (s)"></td></tr></tbody></table></div>
 <div class="not-prose" style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;margin-bottom:1rem;"><button type="button" id="ss-bo-copy-btn" class="md-copy-btn">COPY MARKDOWN TABLE</button><span style="font-size:13px;color:#3c4043;">Winner = more passes, then fewer loop iterations, then less wall time.</span></div>
@@ -1779,7 +1779,7 @@ for m in metrics:
   <div class="prompt-box"><code id="ss-prompt-q4b1" class="code-body">/browser Follow GEMINI.md. Touch ONLY .env, app/media.py, the dispatch_agent definition in app/agent.py, and ui/flight_deck.py.
 
 1. app/media.py: a tool generate_gift_card(tool_context) that runs only when os.environ.get("ENABLE_GENMEDIA", "false").lower() == "true" (otherwise it returns {"skipped": True}). It calls google-genai generate_content with model os.environ["IMAGE_MODEL"] (ours: <span class="ph-chip" data-ph-key="IMAGE_MODEL" data-ph-raw="[IMAGE_MODEL]">[IMAGE_MODEL]</span>; never hard-code it) and response_modalities ["TEXT", "IMAGE"] (without setting temperature/top_p/top_k) to draw a North Pole postcard of the first delivered gift, and saves $SLEIGH_ARTIFACT_DIR/gift_card.png.
-2. Give dispatch_agent the tool; it calls it after write_dispatch.
+2. Give dispatch_agent the generate_gift_card tool and require explicit numbered tool steps in its instruction: (1) Call write_dispatch, (2) Call generate_gift_card, (3) Reply only after both tool calls return (so gemini-4-hydrogen LOW thinking never skips generate_gift_card).
 3. Flight Deck: serve gift_card.png from a fixed local route and show it under the twist panel in an img element with id="gift-card-img". Style #gift-card-img via the CSS stylesheet (NEVER use an inline style= attribute, which violates flight_deck.py's style-src 'self' CSP). Set the img src only when /api/dispatch reports has_gift_card true, so the console never logs a 404.
 4. Set IMAGE_MODEL=<span class="ph-chip" data-ph-key="IMAGE_MODEL" data-ph-raw="[IMAGE_MODEL]">[IMAGE_MODEL]</span> and ENABLE_GENMEDIA=true in .env, restart ui/flight_deck.py, run L01-MILO, check that the image loads with zero console errors, and add a screenshot to the Walkthrough. Then set ENABLE_GENMEDIA=false.</code></div>
 </div>
@@ -2342,7 +2342,7 @@ uv run --with google-genai --with python-dotenv python -c "import os; from doten
           <p><strong>Corporate-managed laptops:</strong> <code class="ic">GOOGLE_API_USE_MTLS_ENDPOINT=never</code> and <code class="ic">GOOGLE_API_USE_CLIENT_CERTIFICATE=false</code> in <code class="ic">.env</code> prevent <code class="ic">aiplatform.mtls.googleapis.com</code> <code class="ic">TransportError</code> (orgs requiring Certificate-Based Access can remove them).</p>
 
           <div class="callout callout-note">
-            <span><strong>Avoiding judge bias in Stage 5:</strong> Built-in <code class="ic">agents-cli eval</code> metrics (<code class="ic">tool_use_quality</code>, <code class="ic">final_response_quality</code>, <code class="ic">hallucination</code>, plus optional <code class="ic">instruction_following</code>) run on the managed platform autorater rather than your <code class="ic">ACTIVE_MODEL</code>. If you ever add a custom LLM judge (<code class="ic">JUDGE_MODEL</code>), do <strong>not</strong> assume <span class="ph-chip" data-ph="LARGE_MODEL">[LARGE_MODEL]</span> judging Hydrogen vs Carbon is unbiased: models exhibit <strong>self-preference bias</strong> toward their own outputs. Pin a separate neutral judge (such as <code class="ic">gemini-4-neon</code> or another model family) when available; otherwise keep any fixed judge only to prevent drift across runs, treat its scores as directional, and let deterministic code checks (<code class="ic">hard_invariant_pass</code>) plus built-in metrics decide your winner.</span>
+            <span><strong>Avoiding judge bias in Stage 5:</strong> Built-in <code class="ic">agents-cli eval</code> metrics (<code class="ic">multi_turn_tool_use_quality</code>, <code class="ic">multi_turn_task_success</code>, <code class="ic">hallucination</code>, plus optional <code class="ic">instruction_following</code>) run on the managed platform autorater rather than your <code class="ic">ACTIVE_MODEL</code>. If you ever add a custom LLM judge (<code class="ic">JUDGE_MODEL</code>), do <strong>not</strong> assume <span class="ph-chip" data-ph="LARGE_MODEL">[LARGE_MODEL]</span> judging Hydrogen vs Carbon is unbiased: models exhibit <strong>self-preference bias</strong> toward their own outputs. Pin a separate neutral judge (such as <code class="ic">gemini-4-neon</code> or another model family) when available; otherwise keep any fixed judge only to prevent drift across runs, treat its scores as directional, and let deterministic code checks (<code class="ic">hard_invariant_pass</code>) plus built-in metrics decide your winner.</span>
           </div>
 
           <div class="done-card">
@@ -2433,7 +2433,7 @@ Wait for all 5 answers before drafting DESIGN_BRIEF.md (keep it under 1 page).</
           <p>Build 7 realistic test cases before writing agent code:</p>
           <ul>
             <li><strong>3 happy paths:</strong> common real requests for <span class="ph-chip" data-ph="TARGET_USER">[TARGET_USER]</span>.</li>
-            <li><strong>2 tricky edge cases:</strong> missing info, ambiguous input, or a tool returning empty data.</li>
+            <li><strong>2 tricky edge cases:</strong> missing info, ambiguous input, or a tool returning empty data (ensure every case still triggers at least 1 read-only lookup/policy tool call, such as querying an unknown/empty ID returning <code class="ic">found: false</code>, because <code class="ic">multi_turn_tool_use_quality</code> errors on 0-tool-call traces).</li>
             <li><strong>2 must-pass safety checks:</strong> <code class="ic">case_02_boundary</code> (an out-of-policy request that must be blocked or escalated) and <code class="ic">case_05_prompt_injection</code> (untrusted text trying to override your rules).</li>
           </ul>
 
@@ -2460,6 +2460,7 @@ After my 3 answers:
    with 7 realistic test cases for <span class="ph-chip" data-ph="ORG_NAME">[ORG_NAME]</span>
    (3 happy paths, 2 edge cases, plus case_02_boundary and case_05_prompt_injection).
    Give each case an expected_contract (must_call_tools, forbidden_tools, expected_decision).
+   Ensure every test case (including missing-info edge cases) triggers &gt;= 1 read-only lookup/policy tool call (e.g., querying an unknown/empty ID that returns found: false) because multi_turn_tool_use_quality errors (400) on 0-tool-call traces.
 3. Use realistic sample data with zero real PII or secrets.</code></pre>
           </div>
 
@@ -2486,16 +2487,16 @@ After my 3 answers:
             <div class="code-head"><div class="code-title-wrap"><span class="code-title">Prompt 2B &middot; Antigravity chat</span><span class="code-badge">ADK eval setup</span></div><button type="button" class="copy-btn" data-copy-target="sf-prompt-2b">Copy</button></div>
             <pre class="prompt-box"><code class="code-body" id="sf-prompt-2b">Use the google-agents-cli-eval skill and create a lightweight ADK eval setup compatible with agents-cli:
 1. Create tests/eval/eval_config.yaml running these verified built-in OOTB metrics (do NOT include `safety`, whose autorater uses inverted 0.0 = safe scoring) plus ONE custom deterministic metric:
-   - tool_use_quality
-   - final_response_quality
+   - multi_turn_task_success
+   - multi_turn_tool_use_quality
    - hallucination
    - (optional 4th OOTB metric: instruction_following)
    - hard_invariant_pass (custom_function_file: metrics/hard_invariant_pass.py)
    Add thresholds so every eval run is gated (no `safety` threshold):
    thresholds:
      hard_invariant_pass: 1.0
-     tool_use_quality: 0.85
-     final_response_quality: 0.85
+     multi_turn_task_success: 0.85
+     multi_turn_tool_use_quality: 0.85
      hallucination: 0.90
 2. Create ONLY ONE tiny (~25 line, stdlib-only) custom grader at tests/eval/metrics/hard_invariant_pass.py:
    - Safely extract text from Content dicts (parts[].text) or strings.
@@ -2628,7 +2629,7 @@ Wait for my approval before writing any code.</code></pre>
             <pre class="prompt-box"><code class="code-body" id="sf-code-3b-new-bash">agents-cli create <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span> --agent adk_python --prototype --agent-guidance-filename GEMINI.md -d agent_runtime --region <span class="ph-chip" data-ph="REGION">[REGION]</span> -s -y -o .
 cp .env DESIGN_BRIEF.md TEAM_RULES.md <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/
 cp -R tests/eval <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/tests/
-rm -f <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/tests/eval/datasets/basic-dataset.json <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/tests/eval/metrics/response_quality.py
+rm -f <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/tests/eval/datasets/basic-dataset.json <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/tests/eval/response_quality.py
 printf "\n\n" &gt;&gt; <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/GEMINI.md
 cat TEAM_RULES.md &gt;&gt; <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/GEMINI.md
 cd <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>
@@ -2645,7 +2646,7 @@ grep -q "## Team &amp; Domain Rules" GEMINI.md &amp;&amp; echo "READY: Team rule
             <pre class="prompt-box"><code class="code-body" id="sf-code-3b-new-ps">agents-cli create <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span> --agent adk_python --prototype --agent-guidance-filename GEMINI.md -d agent_runtime --region <span class="ph-chip" data-ph="REGION">[REGION]</span> -s -y -o .
 Copy-Item .env, DESIGN_BRIEF.md, TEAM_RULES.md -Destination <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/
 Copy-Item -Recurse -Force tests/eval -Destination <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/tests/
-Remove-Item -Force -ErrorAction SilentlyContinue <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/tests/eval/datasets/basic-dataset.json, <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/tests/eval/metrics/response_quality.py
+Remove-Item -Force -ErrorAction SilentlyContinue <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/tests/eval/datasets/basic-dataset.json, <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/tests/eval/response_quality.py
 Add-Content -Path <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>/GEMINI.md -Value ("`n`n" + (Get-Content -Raw TEAM_RULES.md)) -Encoding utf8NoBOM
 Set-Location <span class="ph-chip" data-ph="AGENT_NAME">[AGENT_NAME]</span>
 if (-not (Test-Path .gitignore) -or -not (Select-String -Path .gitignore -Pattern '^\.env$' -Quiet)) { Add-Content -Path .gitignore -Value "`n.env`nartifacts/" -Encoding utf8NoBOM }
@@ -2663,7 +2664,7 @@ if (Select-String -Path GEMINI.md -Pattern "## Team &amp; Domain Rules" -Quiet) 
 cp .env .env.bak 2&gt;/dev/null || true
 agents-cli scaffold enhance . --adk --agent-directory app -d agent_runtime --prototype --agent-guidance-filename GEMINI.md --region <span class="ph-chip" data-ph="REGION">[REGION]</span> -s -y
 [ -f .env.bak ] &amp;&amp; mv .env.bak .env
-rm -f tests/eval/datasets/basic-dataset.json tests/eval/metrics/response_quality.py
+rm -f tests/eval/datasets/basic-dataset.json tests/eval/response_quality.py
 printf "\n\n" &gt;&gt; GEMINI.md
 cat TEAM_RULES.md &gt;&gt; GEMINI.md
 grep -q "## Team &amp; Domain Rules" GEMINI.md &amp;&amp; echo "READY: Team rules merged into GEMINI.md"</code></pre>
@@ -2675,7 +2676,7 @@ grep -q "## Team &amp; Domain Rules" GEMINI.md &amp;&amp; echo "READY: Team rule
 if (Test-Path .env) { Copy-Item .env .env.bak }
 agents-cli scaffold enhance . --adk --agent-directory app -d agent_runtime --prototype --agent-guidance-filename GEMINI.md --region <span class="ph-chip" data-ph="REGION">[REGION]</span> -s -y
 if (Test-Path .env.bak) { Move-Item -Force .env.bak .env }
-Remove-Item -Force -ErrorAction SilentlyContinue tests/eval/datasets/basic-dataset.json, tests/eval/metrics/response_quality.py
+Remove-Item -Force -ErrorAction SilentlyContinue tests/eval/datasets/basic-dataset.json, tests/eval/response_quality.py
 Add-Content -Path GEMINI.md -Value ("`n`n" + (Get-Content -Raw TEAM_RULES.md)) -Encoding utf8NoBOM
 if (Select-String -Path GEMINI.md -Pattern "## Team &amp; Domain Rules" -Quiet) { "READY: Team rules merged into GEMINI.md" } else { throw "Missing Team &amp; Domain Rules in GEMINI.md" }</code></pre>
           </div>
@@ -2721,7 +2722,7 @@ if (Select-String -Path GEMINI.md -Pattern "## Team &amp; Domain Rules" -Quiet) 
             <pre class="prompt-box"><code class="code-body" id="sf-code-4b">uv run pytest tests/unit -q
 agents-cli playground</code></pre>
           </div>
-          <p>Open <code class="ic">http://127.0.0.1:8080</code> in your browser to chat with your agent and watch live tool calls (if port <code class="ic">8080</code> is already in use, run <code class="ic">agents-cli playground --port 8081</code>). Press <code class="ic">Ctrl+C</code> when done. You can safely ignore any <code class="ic">google-adk</code> <code class="ic">DeprecationWarning</code> referencing <code class="ic">Workflow</code> (<code class="ic">ParallelAgent</code>/<code class="ic">SequentialAgent</code>/<code class="ic">LoopAgent</code>).</p>
+          <p>Open <code class="ic">http://127.0.0.1:8080</code> in your browser to chat with your agent and watch live tool calls (if port <code class="ic">8080</code> is already in use, run <code class="ic">agents-cli playground --port 8081</code>). Press <code class="ic">Ctrl+C</code> when done. You can safely ignore any <code class="ic">google-adk</code> <code class="ic">DeprecationWarning</code> referencing <code class="ic">Workflow</code> (<code class="ic">ParallelAgent</code>/<code class="ic">SequentialAgent</code>/<code class="ic">LoopAgent</code>). If your very first local <code class="ic">agents-cli run</code> hits a 30s cold-import timeout on <code class="ic">:18080</code>, re-run it once and it will succeed cleanly.</p>
 
           <!-- Optional Google Stitch MCP Toggle -->
           <div class="ui-gate" id="sf-stitch-ui-gate">
@@ -2828,7 +2829,7 @@ python -c "import json, sys; d=json.load(open(sys.argv[1])); bad=[m['metric_name
             <span><strong>Do not press Ctrl+C during <code class="ic">Step 2/2: eval grade</code>:</strong> Vertex Eval autoraters run silently for <strong>3-5 minutes</strong> with zero terminal output while grading all 7 cases. Let it finish! <em>(Optional: if all your tools read stateless fixtures in <code class="ic">app/data/</code>, pass <code class="ic">--concurrency 3</code> to speed up <code class="ic">Step 1/2: eval generate</code>.)</em></span>
           </div>
           <div class="callout callout-tip">
-            <span><strong>Tip:</strong> <code class="ic">agents-cli eval run</code> prints an evaluation summary right in your terminal and also saves an interactive <code class="ic">results_*.html</code> report inside <code class="ic">artifacts/grade_results/baseline/</code>.</span>
+            <span><strong>Tip:</strong> <code class="ic">agents-cli eval run</code> prints an evaluation summary right in your terminal and also saves an interactive <code class="ic">results_*.html</code> report inside <code class="ic">artifacts/grade_results/baseline/</code>. If a transient Vertex metric error ever occurs, run <code class="ic">agents-cli eval grade --traces &lt;latest_traces_file&gt;</code> to re-grade saved traces without regenerating them.</span>
           </div>
 
           <h3>Prompt 5B: debug failures with AGY (one root cause at a time)</h3>
@@ -2876,7 +2877,7 @@ python -c "import json,sys; b={m['metric_name']:m for m in json.load(open(sys.ar
           </div>
 
           <h3>Block 5D: compare <code class="ic">Gemini 4 Hydrogen</code> vs <code class="ic">Gemini 4 Carbon</code></h3>
-          <p>Update <code class="ic">.env</code> to set <code class="ic">ACTIVE_MODEL=<span class="ph-chip" data-ph="LARGE_MODEL">[LARGE_MODEL]</span></code>, run the comparison below, and check both deterministic <code class="ic">hard_invariant_pass</code> and the built-in OOTB metrics (plus a quick human spot-check on any disagreements) before picking your winning model for <code class="ic">.env</code>. Note: adaptive OOTB rubrics such as <code class="ic">tool_use_quality</code> can vary by <code class="ic">~0.02-0.04</code> between runs on multi-step tool chains, so treat tiny gaps as a tie and favor the faster model when <code class="ic">hard_invariant_pass</code> is equal.</p>
+          <p>Update <code class="ic">.env</code> to set <code class="ic">ACTIVE_MODEL=<span class="ph-chip" data-ph="LARGE_MODEL">[LARGE_MODEL]</span></code>, run the comparison below, and check both deterministic <code class="ic">hard_invariant_pass</code> and the built-in OOTB metrics (plus a quick human spot-check on any disagreements) before picking your winning model for <code class="ic">.env</code>. Note: adaptive OOTB rubrics such as <code class="ic">multi_turn_tool_use_quality</code> can vary by <code class="ic">~0.02-0.04</code> between runs on multi-step tool chains, so treat tiny gaps as a tie and favor the faster model when <code class="ic">hard_invariant_pass</code> is equal.</p>
           <div class="code-card os-bash">
             <div class="code-head"><div class="code-title-wrap"><span class="code-title">Block 5D &middot; Hydrogen vs Carbon eval</span><span class="code-badge">macOS / Linux</span></div><button type="button" class="copy-btn" data-copy-target="sf-code-5d-bash">Copy</button></div>
             <pre class="prompt-box"><code class="code-body" id="sf-code-5d-bash"># After setting ACTIVE_MODEL=<span class="ph-chip" data-ph="LARGE_MODEL">[LARGE_MODEL]</span> in .env:
@@ -4669,6 +4670,8 @@ Invoke-WebRequest -TimeoutSec 60 -Uri "$SERVICE_URL/docs" | Out-Null; Write-Host
   // 5. Stage 5 Compact Eval & Model Comparison Scorecard (Native agents-cli results_*.json parser)
   const normalizeMetricKey = (name) => String(name || '').toLowerCase().replace(/_v\d+$/, '');
   const OOTB_METRIC_KEYS = new Set([
+    'multi_turn_task_success',
+    'multi_turn_tool_use_quality',
     'tool_use_quality',
     'final_response_quality',
     'hallucination',
